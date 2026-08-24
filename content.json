@@ -1,0 +1,219 @@
+{
+  "systems": [
+    {
+      "id": "traffic-intelligence",
+      "index": "01",
+      "sourcePublic": false,
+      "allowVideo": false,
+      "repoUrl": null,
+      "diagram": "traffic",
+      "media": [],
+      "en": {
+        "title": "City-Scale Traffic Intelligence Platform",
+        "role": "Backend & data layer",
+        "note": "An import that failed every insert while exiting zero. I gated it on a ratio invariant.",
+        "context": "Public-sector pilot · team of 5 · largest contributor",
+        "decision": {
+          "problem": "The road-network import exited zero on every run while failing every insert. Nothing in the logs, nothing in the exit code, nothing in CI. The job reported success and wrote nothing.",
+          "constraint": "The routing graph is the foundation of every downstream query. An import that is silently empty is worse than one that fails outright, because the one that fails stops the pipeline and the one that succeeds does not.",
+          "tradeoff": "Fast imports against provable ones. A verification pass on every import costs time on a job that already runs long, and it buys nothing on the runs that were correct anyway.",
+          "outcome": "I chose provable: a ratio-based invariant gate that compares what entered against what actually landed, and refuses to proceed when the ratio breaks. It produced a verified 135,000-edge routing graph, and then caught two silent-truncation bugs in the replacement importer I had just written — which is the whole argument for building it."
+        }
+      },
+      "ar": {
+        "title": "منصّة ذكاء مروري على مستوى المدينة",
+        "role": "الخلفية وطبقة البيانات",
+        "note": "عملية استيراد كانت تفشل في كل إدراج وتنتهي بالرمز صفر. قيّدتُها ببوابة نسبة.",
+        "context": "مشروع تجريبي في القطاع العام · فريق من 5 · أكبر مساهم",
+        "decision": {
+          "problem": "كان استيراد شبكة الطرق ينتهي بالرمز صفر في كل تشغيل بينما يفشل في كل إدراج. لا شيء في السجلّات، ولا في رمز الخروج، ولا في التكامل المستمر. المهمّة تُبلّغ بالنجاح ولا تكتب شيئًا.",
+          "constraint": "رسم التوجيه هو أساس كل استعلام لاحق. واستيراد فارغ بصمت أسوأ من استيراد يفشل صراحةً، لأن الفاشل يوقف المسار والناجح لا يوقفه.",
+          "tradeoff": "استيراد سريع مقابل استيراد قابل للإثبات. مرور تحقّق في كل استيراد يكلّف وقتًا في مهمّة طويلة أصلًا، ولا يشتري شيئًا في التشغيلات التي كانت صحيحة على أي حال.",
+          "outcome": "اخترتُ القابل للإثبات: بوابة تحقّق قائمة على النِسَب تقارن ما دخل بما استقرّ فعلًا، وترفض المتابعة حين تنكسر النسبة. أنتجت رسمًا بيانيًا للتوجيه من 135,000 حافّة مُتحقَّقًا منه، ثم التقطت خطأي اقتطاع صامتين في المستورِد البديل الذي كتبته للتوّ، وهذا وحده هو مبرّر بنائها."
+        }
+      },
+      "figures": [
+        {
+          "value": "186",
+          "en": "Tables",
+          "ar": "جداول"
+        },
+        {
+          "value": "135k",
+          "en": "Graph edges",
+          "ar": "حواف الرسم"
+        },
+        {
+          "value": "117/170",
+          "en": "Migrations",
+          "ar": "ترحيلات"
+        },
+        {
+          "value": "44–46",
+          "en": "FPS",
+          "ar": "إطار/ث"
+        }
+      ]
+    },
+    {
+      "id": "citizen-feedback",
+      "index": "02",
+      "sourcePublic": false,
+      "allowVideo": false,
+      "repoUrl": null,
+      "diagram": "feedback",
+      "media": [],
+      "en": {
+        "title": "National Citizen-Feedback Platform",
+        "role": "Analysis service",
+        "note": "Trend claims were taken off the model and moved into a deterministic layer.",
+        "context": "Deployed via gated CI · 1 of 24 engineers · sole owner of the subsystem",
+        "decision": {
+          "problem": "An approval workflow failed every single time without ever raising an error. The cause was a transaction boundary: the commit discarded the session variables row-level security depended on, so tenant scope silently evaluated to nothing.",
+          "constraint": "Row-level security is the right place to enforce isolation precisely because application code cannot bypass it. That same property means its failure mode is empty results rather than exceptions — nothing raises, nothing logs, and the tests still pass.",
+          "tradeoff": "Enforcement application code cannot bypass, against enforcement that announces itself when it breaks. Moving isolation up into the service layer would have made the failure loud, and made it bypassable.",
+          "outcome": "I kept the guarantee in the database, bound the session-variable lifetime to the transaction explicitly, and rewrote the isolation tests to assert on rows returned rather than on errors raised. The same judgement drove the second decision in this service: trend detection was taken off the language model and pushed into a deterministic statistics layer — Mann-Kendall with Hamed-Rao correction, Theil-Sen slope — so that the layer making a quantitative claim is the layer that can prove it."
+        }
+      },
+      "ar": {
+        "title": "منصّة وطنية لملاحظات المواطنين",
+        "role": "خدمة التحليل",
+        "note": "نُزعت ادعاءات الاتجاه من النموذج ونُقلت إلى طبقة حتمية.",
+        "context": "نشر عبر تكامل مستمر مُقيَّد · واحد من 24 مهندسًا · المالك الوحيد للنظام الفرعي",
+        "decision": {
+          "problem": "كان سير عمل الموافقات يفشل في كل مرة دون أن يُطلق خطأً واحدًا. السبب كان عند حدود المعاملة: التزكية كانت تُسقِط متغيّرات الجلسة التي يعتمد عليها أمان مستوى الصف، فيصبح نطاق الجهة صفرًا بصمت.",
+          "constraint": "أمان مستوى الصف هو الموضع الصحيح لفرض العزل تحديدًا لأن شيفرة التطبيق لا تستطيع تجاوزه. وهذه الخصيصة نفسها تعني أن نمط فشله نتائج فارغة لا استثناءات: لا شيء يُطلق، ولا شيء يُسجَّل، والاختبارات تنجح مع ذلك.",
+          "tradeoff": "فرضٌ لا تستطيع شيفرة التطبيق تجاوزه، مقابل فرضٍ يُعلن عن نفسه حين ينكسر. رفع العزل إلى طبقة الخدمة كان سيجعل الفشل صاخبًا، وسيجعله قابلًا للتجاوز.",
+          "outcome": "أبقيتُ الضمان في قاعدة البيانات، وربطتُ عمر متغيّرات الجلسة بالمعاملة صراحةً، وأعدتُ كتابة اختبارات العزل لتتأكّد من الصفوف المُعادة لا من الأخطاء المُطلَقة. والحكم نفسه قاد القرار الثاني في هذه الخدمة: نُزع كشف الاتجاه من النموذج اللغوي ودُفع إلى طبقة إحصائية حتمية — <span dir=\"ltr\">Mann-Kendall</span> بتصحيح <span dir=\"ltr\">Hamed-Rao</span>، ومَيل <span dir=\"ltr\">Theil-Sen</span> — بحيث تكون الطبقة التي تُطلق ادعاءً كمّيًا هي الطبقة القادرة على إثباته."
+        }
+      },
+      "figures": [
+        {
+          "value": "694",
+          "en": "Tests",
+          "ar": "اختبارات"
+        },
+        {
+          "value": "30",
+          "en": "Endpoints",
+          "ar": "نقاط نهاية"
+        },
+        {
+          "value": "31",
+          "en": "Migrations",
+          "ar": "ترحيلات"
+        },
+        {
+          "value": "23",
+          "en": "Agents",
+          "ar": "وكلاء"
+        }
+      ]
+    },
+    {
+      "id": "crisis-support",
+      "index": "03",
+      "sourcePublic": false,
+      "allowVideo": false,
+      "repoUrl": null,
+      "diagram": "crisis",
+      "media": [],
+      "en": {
+        "title": "Crisis Decision-Support Platform",
+        "role": "Reasoning & data services",
+        "note": "Under saturation the server refuses work instead of queueing it, and the caller drops to a deterministic fallback.",
+        "context": "Team of 5 · sole owner of the subsystem · 438 of 1,031 tests",
+        "decision": {
+          "problem": "A single-process model server under saturation has two options: queue everything and fall over, or refuse work and stay predictable. The first option was the one already in place.",
+          "constraint": "The callers are incident responders. An answer that arrives after the decision has been made is not a late answer, it is no answer — so tail latency, not throughput, is the number that matters.",
+          "tradeoff": "Completeness against latency under load. Refusing work means some requests get a deterministic fallback instead of a model result, and that fallback is measurably worse.",
+          "outcome": "I built for refusal: a semaphore-bounded in-flight limiter that fast-fails on wait timeout so callers drop to a deterministic fallback, an admission controller with request-shedding semantics, and an eligibility gate that skips work whose declared scope does not intersect the incident at hand. Callers get a slightly worse answer immediately instead of a correct answer never. On narrow cases the eligibility gate cut invocations sharply."
+        }
+      },
+      "ar": {
+        "title": "منصّة دعم القرار في الأزمات",
+        "role": "خدمات الاستدلال والبيانات",
+        "note": "تحت التشبّع يرفض الخادم العمل بدل أن يصطفّه، والمستدعي ينزل إلى بديل حتمي.",
+        "context": "فريق من 5 · المالك الوحيد للنظام الفرعي · 438 من 1,031 اختبارًا",
+        "decision": {
+          "problem": "خادم نماذج بعملية واحدة تحت التشبّع أمامه خياران: أن يصطفّ كل شيء فينهار، أو أن يرفض العمل فيبقى قابلًا للتنبؤ. والخيار الأول كان هو القائم فعلًا.",
+          "constraint": "المستدعون هم فرق الاستجابة للحوادث. وإجابة تصل بعد اتخاذ القرار ليست إجابة متأخّرة، بل ليست إجابة — لذلك زمن الذيل، لا معدّل النفاذية، هو الرقم الذي يهمّ.",
+          "tradeoff": "الاكتمال مقابل زمن الاستجابة تحت الحِمل. رفض العمل يعني أن بعض الطلبات تحصل على بديل حتمي بدل نتيجة النموذج، وذلك البديل أسوأ بشكل قابل للقياس.",
+          "outcome": "بنيتُه على الرفض: محدِّد للطلبات الجارية بإشارة يفشل سريعًا عند انتهاء مهلة الانتظار فينزل المستدعي إلى بديل حتمي، ومتحكّم قبول بدلالات إسقاط الطلبات، وبوابة أهلية تتخطّى العمل الذي لا يتقاطع نطاقه المعلَن مع الحادثة القائمة. يحصل المستدعي على إجابة أسوأ قليلًا الآن، بدل إجابة صحيحة لا تصل أبدًا. وفي الحالات الضيّقة خفّضت بوابة الأهلية الاستدعاءات بشكل حاد."
+        }
+      },
+      "figures": [
+        {
+          "value": "26",
+          "en": "Tables",
+          "ar": "جداول"
+        },
+        {
+          "value": "17/26",
+          "en": "Schema authored",
+          "ar": "المخطّط من تأليفي"
+        },
+        {
+          "value": "438/1031",
+          "en": "Tests written",
+          "ar": "اختبارات مكتوبة"
+        },
+        {
+          "value": "42.5%",
+          "en": "Share of tests",
+          "ar": "حصة الاختبارات"
+        }
+      ]
+    },
+    {
+      "id": "agribot",
+      "index": "04",
+      "sourcePublic": true,
+      "allowVideo": true,
+      "repoUrl": "https://github.com/YAMANOE",
+      "diagram": "agribot",
+      "media": [],
+      "en": {
+        "title": "AgriBot AI",
+        "role": "Crop & fertiliser recommendation",
+        "note": "Runs on a Raspberry Pi with live sensor input. Code and training pipeline are public.",
+        "context": "Graduation project · Yarmouk University · source public",
+        "decision": {
+          "problem": "The recommendation had to run in the field, on a Raspberry Pi reading live soil and weather sensors, with no reliable network to fall back on.",
+          "constraint": "Whatever runs there has to fit in the board's memory and answer while the operator is still standing in the field. A model that needs an accelerator, or a round trip to a server, is not a candidate however accurate it is.",
+          "tradeoff": "Model capacity against what the board can actually hold and execute. The deep-learning options were out of the argument before accuracy entered it.",
+          "outcome": "I chose gradient-boosted trees over engineered features rather than anything needing an accelerator: XGBoost at 99% and Random Forest at 94% on held-out agricultural and sensor data, both small enough to load and run on the board itself. Inference happens on the device, so a dropped connection degrades reporting rather than recommendations. The code and training pipeline are public."
+        }
+      },
+      "ar": {
+        "title": "AgriBot AI",
+        "role": "توصية بالمحاصيل والأسمدة",
+        "note": "يعمل على <span dir=\"ltr\">Raspberry Pi</span> بمدخلات حسّية حيّة. الشيفرة ومسار التدريب علنيان.",
+        "context": "مشروع التخرّج · جامعة اليرموك · المصدر علني",
+        "decision": {
+          "problem": "كان على التوصية أن تعمل في الحقل، على <span dir=\"ltr\">Raspberry Pi</span> يقرأ حسّاسات تربة وطقس حيّة، دون شبكة يُعتمد عليها كبديل.",
+          "constraint": "ما يعمل هناك يجب أن يتّسع في ذاكرة اللوحة وأن يُجيب والمشغّل ما زال واقفًا في الحقل. نموذج يحتاج مسرّعًا، أو رحلة إلى خادم، ليس مرشّحًا أيًّا كانت دقّته.",
+          "tradeoff": "سعة النموذج مقابل ما تستطيع اللوحة حمله وتنفيذه فعلًا. خيارات التعلّم العميق خرجت من النقاش قبل أن تدخل الدقّة فيه.",
+          "outcome": "اخترتُ الأشجار المعزَّزة بالتدرّج على سمات مهندسة، بدل أي شيء يحتاج مسرّعًا: <span dir=\"ltr\">XGBoost</span> بدقّة 99% و<span dir=\"ltr\">Random Forest</span> بدقّة 94% على بيانات زراعية وحسّية محتجزة، وكلاهما صغير بما يكفي ليُحمَّل ويعمل على اللوحة نفسها. الاستدلال يحدث على الجهاز، فانقطاع الاتصال يُضعف التقارير لا التوصيات. الشيفرة ومسار التدريب علنيان."
+        }
+      },
+      "figures": [
+        {
+          "value": "99%",
+          "en": "XGBoost",
+          "ar": "XGBoost"
+        },
+        {
+          "value": "94%",
+          "en": "Random forest",
+          "ar": "Random Forest"
+        },
+        {
+          "value": "2025",
+          "en": "Graduation year",
+          "ar": "سنة التخرّج"
+        }
+      ]
+    }
+  ]
+}

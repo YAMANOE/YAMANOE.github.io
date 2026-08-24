@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+
+<title>AgriBot AI — يمان خالد عبيدات</title>
+<meta name="description" content="يعمل على Raspberry Pi بمدخلات حسّية حيّة. الشيفرة ومسار التدريب علنيان.">
+<link rel="canonical" href="https://yamanoe.github.io/ar/work/agribot.html">
+
+<link rel="alternate" hreflang="ar" href="https://yamanoe.github.io/ar/work/agribot.html">
+<link rel="alternate" hreflang="en" href="https://yamanoe.github.io/work/agribot.html">
+<link rel="alternate" hreflang="x-default" href="https://yamanoe.github.io/work/agribot.html">
+
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="ar">
+<meta property="og:locale:alternate" content="en">
+<meta property="og:site_name" content="يمان خالد عبيدات">
+<meta property="og:title" content="AgriBot AI — يمان خالد عبيدات">
+<meta property="og:description" content="يعمل على Raspberry Pi بمدخلات حسّية حيّة. الشيفرة ومسار التدريب علنيان.">
+<meta property="og:url" content="https://yamanoe.github.io/ar/work/agribot.html">
+<meta property="og:image" content="https://yamanoe.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="يمان خالد عبيدات، مهندس ذكاء اصطناعي وتعلّم آلة — المنصّات وأنظمة الخلفية.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgriBot AI — يمان خالد عبيدات">
+<meta name="twitter:description" content="يعمل على Raspberry Pi بمدخلات حسّية حيّة. الشيفرة ومسار التدريب علنيان.">
+<meta name="twitter:image" content="https://yamanoe.github.io/assets/og-image.png">
+
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="/styles.css">
+<script src="/main.js" defer></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "يمان خالد عبيدات",
+  "alternateName": "Yaman Khaled Obaidat",
+  "jobTitle": "مهندس ذكاء اصطناعي وتعلّم آلة",
+  "description": "مهندس ذكاء اصطناعي وتعلّم آلة يعمل على منصّات الذكاء الاصطناعي وأنظمة الخلفية: تصميم مخطّطات PostgreSQL، وتنسيق المهام غير المتزامنة، وعزل البيانات بين الجهات، وخدمة النماذج وتقييمها وبوابات ترقيتها.",
+  "url": "https://yamanoe.github.io/ar/",
+  "image": "https://yamanoe.github.io/assets/og-image.png",
+  "email": "mailto:yamanobiedat5@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "عمّان",
+    "addressCountry": "JO"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "جامعة اليرموك"
+  },
+  "affiliation": {
+    "@type": "Organization",
+    "name": "HTU — 9xAI Program"
+  },
+  "knowsLanguage": [
+    "ar",
+    "en"
+  ],
+  "knowsAbout": [
+    "PostgreSQL",
+    "PostGIS",
+    "pgvector",
+    "FastAPI",
+    "NestJS",
+    "Async job orchestration",
+    "Multi-tenant isolation",
+    "Model serving and evaluation",
+    "MLOps governance",
+    "Computer vision"
+  ],
+  "sameAs": [
+    "https://github.com/YAMANOE",
+    "https://www.linkedin.com/in/yaman-obiedat"
+  ]
+}
+</script>
+</head>
+
+<body>
+
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<a class="skip" href="#structure">تخطَّ إلى المحتوى</a>
+
+<div class="bar" data-bar>
+  <div class="wrap bar__in">
+    <a class="bar__id" href="/ar/">يمان خالد عبيدات</a>
+    <nav class="bar__nav bar__nav--back" aria-label="الأقسام"><a href="/ar/#systems">كل الأنظمة</a></nav>
+    <nav class="bar__lang" aria-label="اللغة"><a href="/work/agribot.html" lang="en" hreflang="en" dir="ltr" aria-label="اقرأ بالإنجليزية" data-lang-target="en">English</a></nav>
+  </div>
+</div>
+
+<header class="hero hero--case">
+  <div class="wrap">
+    <p class="cs__index">النظام 04</p>
+    <h1>AgriBot AI</h1>
+    <p class="hero__role">توصية بالمحاصيل والأسمدة</p>
+    <p class="cs__context">مشروع التخرّج · جامعة اليرموك · المصدر علني</p>
+  </div>
+</header>
+
+<main>
+
+  <section class="sec" aria-labelledby="h-access">
+    <div class="wrap">
+      <div class="banner banner--public">
+        <h2 class="banner__mark" id="h-access"><span class="mark mark--public" aria-hidden="true"></span>المصدر علني</h2>
+        <p class="banner__text">المصدر علني. المستودع أدناه يحتوي الشيفرة ومسار التدريب.</p>
+        <p class="banner__act"><a class="btn" href="https://github.com/YAMANOE" rel="noopener">عرض المستودع</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="structure" aria-labelledby="h-structure">
+    <div class="wrap sec__grid">
+      <h2 class="sec__num" id="h-structure">البنية</h2>
+      <div class="sec__body sec__body--wide">
+        <div class="lanewrap reveal"><svg class="dg dg--lane" viewBox="0 0 720 175" role="img" aria-label="حسّاسات إنترنت الأشياء تغذّي بناء السمات، الذي يغذّي نموذج XGBoost، الذي يُنتج التوصية." focusable="false"><g class="dg__flow"><text class="dg__t dg__lane" x="52" y="50" text-anchor="middle">الحقل</text><text class="dg__t dg__lane" x="52" y="126" text-anchor="middle">على الجهاز</text><rect class="dg__box" x="112" y="24" width="124" height="52"/><text class="dg__t" x="174" y="54.0" text-anchor="middle">حسّاسات</text><rect class="dg__box" x="264" y="24" width="124" height="52"/><text class="dg__t" x="326" y="47.0" text-anchor="middle">بناء</text><text class="dg__t" x="326" y="61.0" text-anchor="middle">السمات</text><rect class="dg__box dg__box--sig" x="416" y="100" width="124" height="52"/><text class="dg__t dg__t--sig" x="478" y="130.0" text-anchor="middle">XGBoost</text><rect class="dg__box" x="568" y="100" width="124" height="52"/><text class="dg__t" x="630" y="130.0" text-anchor="middle">توصية</text><path class="dg__line" d="M236,50 H259"/><path class="dg__head" d="M264,50 L259,47 L259,53 Z"/><path class="dg__line" d="M388,50 H402 V126 H411"/><path class="dg__head" d="M416,126 L411,123 L411,129 Z"/><path class="dg__line" d="M540,126 H563"/><path class="dg__head" d="M568,126 L563,123 L563,129 Z"/></g></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="decision" aria-labelledby="h-decision">
+    <div class="wrap sec__grid">
+      <h2 class="sec__num" id="h-decision">القرار</h2>
+      <div class="sec__body">
+        <div class="dblock reveal">
+          <h3 class="dblock__label">المشكلة</h3>
+          <p>كان على التوصية أن تعمل في الحقل، على <span dir="ltr">Raspberry Pi</span> يقرأ حسّاسات تربة وطقس حيّة، دون شبكة يُعتمد عليها كبديل.</p>
+        </div>
+        <div class="dblock reveal">
+          <h3 class="dblock__label">القيد</h3>
+          <p>ما يعمل هناك يجب أن يتّسع في ذاكرة اللوحة وأن يُجيب والمشغّل ما زال واقفًا في الحقل. نموذج يحتاج مسرّعًا، أو رحلة إلى خادم، ليس مرشّحًا أيًّا كانت دقّته.</p>
+        </div>
+        <div class="dblock reveal">
+          <h3 class="dblock__label">المقايضة</h3>
+          <p>سعة النموذج مقابل ما تستطيع اللوحة حمله وتنفيذه فعلًا. خيارات التعلّم العميق خرجت من النقاش قبل أن تدخل الدقّة فيه.</p>
+        </div>
+        <div class="dblock reveal">
+          <h3 class="dblock__label">القرار والنتيجة</h3>
+          <p>اخترتُ الأشجار المعزَّزة بالتدرّج على سمات مهندسة، بدل أي شيء يحتاج مسرّعًا: <span dir="ltr">XGBoost</span> بدقّة 99% و<span dir="ltr">Random Forest</span> بدقّة 94% على بيانات زراعية وحسّية محتجزة، وكلاهما صغير بما يكفي ليُحمَّل ويعمل على اللوحة نفسها. الاستدلال يحدث على الجهاز، فانقطاع الاتصال يُضعف التقارير لا التوصيات. الشيفرة ومسار التدريب علنيان.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="evidence" aria-labelledby="h-evidence">
+    <div class="wrap sec__grid">
+      <h2 class="sec__num" id="h-evidence">الأدلة</h2>
+      <div class="sec__body reveal">
+        <ul class="figs"><li><span class="figs__v"><span dir="ltr">99%</span></span><span class="figs__c">XGBoost</span></li><li><span class="figs__v"><span dir="ltr">94%</span></span><span class="figs__c">Random Forest</span></li><li><span class="figs__v"><span dir="ltr">2025</span></span><span class="figs__c">سنة التخرّج</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="media" aria-labelledby="h-media">
+    <div class="wrap sec__grid">
+      <h2 class="sec__num" id="h-media">الوسائط</h2>
+      <div class="sec__body sec__body--wide reveal">
+        <p class="media__empty">لا وسائط منشورة لهذا النظام.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec close" aria-labelledby="h-more">
+    <div class="wrap sec__grid">
+      <h2 class="sec__num" id="h-more">كل الأنظمة</h2>
+      <div class="sec__body">
+        <ul class="more"><li><a class="link" href="/ar/work/traffic-intelligence.html">منصّة ذكاء مروري على مستوى المدينة</a></li><li><a class="link" href="/ar/work/citizen-feedback.html">منصّة وطنية لملاحظات المواطنين</a></li><li><a class="link" href="/ar/work/crisis-support.html">منصّة دعم القرار في الأزمات</a></li></ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap"><p>بكالوريوس علم البيانات والذكاء الاصطناعي — جامعة اليرموك، 2025 · العربية والإنجليزية، بما في ذلك التنضيد من اليمين إلى اليسار.</p></div>
+</footer>
+
+</body>
+</html>

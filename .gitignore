@@ -1,0 +1,5 @@
+# Tooling output, not site content. With .nojekyll in place, anything committed
+# here would be served publicly.
+.impeccable/
+.playwright-mcp/
+.DS_Store

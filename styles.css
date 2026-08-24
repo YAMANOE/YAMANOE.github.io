@@ -1,0 +1,952 @@
+/* ==========================================================================
+   Yaman Khaled Obaidat — portfolio
+   One stylesheet, two directions, ten pages.
+
+   Layout is written in logical properties only: the words `left` and `right`
+   do not appear in any layout rule. Everything that genuinely differs between
+   the two scripts is expressed as a custom property and overridden exactly
+   once, in the [dir="rtl"] token block near the end of this file.
+   ========================================================================== */
+
+/* --- Reset ---------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body, h1, h2, h3, p, ul, ol, li, figure, figcaption { margin: 0; padding: 0; }
+
+ul, ol { list-style: none; }
+
+svg { display: block; }
+
+img, video { max-width: 100%; height: auto; }
+
+/* --- Tokens --------------------------------------------------------------- */
+
+:root {
+  /* Colour. Warm, print-like, light only. Contrast on --paper:
+     ink 15.7:1, muted 5.6:1, faint 3.4:1 (never body text), signal 6.1:1. */
+  --paper:       #F4F2ED;
+  --surface:     #FAF8F4;
+  --paper-deep:  #14130F;
+  --ink:         #1A1917;
+  --ink-invert:  #EFEDE7;
+  --muted:       #5F5B53;
+  --faint:       #8C877D;
+  --rule:        #D9D4CA;
+  --signal:      #9C3B1B;
+
+  /* Access state. The square is decorative: the label beside it always spells
+     the state out, so access is never carried by colour alone. */
+  --access-private: #B4762A;
+  --access-public:  #3F6B45;
+
+  /* Families. Plex Serif has no Arabic glyphs and is bound to [dir="ltr"]
+     headings only; Plex Sans Arabic carries both scripts for Arabic pages. */
+  --serif:   'IBM Plex Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --sans:    'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:    'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Modular scale, ratio 1.333 */
+  --t-1: 0.75rem;
+  --t-2: 0.875rem;
+  --t-3: 1rem;
+  --t-4: 1.333rem;
+  --t-5: 1.777rem;
+  --t-6: 2.369rem;
+  --t-7: 3.157rem;
+  --t-8: 4.209rem;
+
+  /* Space, 8px base */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 40px;
+  --s-5: 64px;
+  --s-6: 96px;
+  --s-7: 160px;
+  --s-8: 240px;
+
+  /* Direction-dependent typography. Overridden once, in [dir="rtl"]. */
+  --body:            var(--sans);
+  --display:         var(--serif);
+  --display-weight:  400;
+  --label:           var(--mono);
+  --body-size:       1.0625rem;
+  --body-leading:    1.6;
+  --display-leading: 1.05;
+  --tracking:        -0.02em;
+  --measure:         68ch;
+
+  /* Physical origins, flipped once for RTL. */
+  --origin-start: 0 50%;
+
+  --bar-h: 49px;
+  --ease: cubic-bezier(.2, .6, .2, 1);
+  --dur:  500ms;
+}
+
+/* --- Base ----------------------------------------------------------------- */
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--body-size);
+  font-weight: 400;
+  line-height: var(--body-leading);
+}
+
+h1, h2, h3 {
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-family: var(--display);
+  letter-spacing: var(--tracking);
+  font-weight: 500;
+}
+
+p { text-wrap: pretty; }
+
+::selection { background: var(--signal); color: var(--paper); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Anchor targets must clear the sticky bar. */
+[id] { scroll-margin-block-start: calc(var(--bar-h) + var(--s-2)); }
+
+/* --- Skip link ------------------------------------------------------------
+   Positioned off-canvas rather than transformed, so the reduced-motion
+   reset below can never strand it on screen. */
+
+.skip {
+  position: absolute;
+  inset-block-start: var(--s-1);
+  inset-inline-start: -9999px;
+  z-index: 60;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: var(--s-1) var(--s-2);
+  font-family: var(--label);
+  font-size: var(--t-1);
+  text-decoration: none;
+}
+
+.skip:focus { inset-inline-start: var(--s-1); }
+
+/* --- Progress rule -------------------------------------------------------- */
+
+.progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: var(--origin-start);
+  will-change: transform;
+  z-index: 50;
+}
+
+/* --- Shell ---------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--s-3);
+}
+
+.sec { border-block-start: 1px solid var(--rule); }
+
+.sec > .wrap { padding-block: var(--s-5); }
+
+/* Section labels hang in the outer margin at desktop; they collapse inline
+   above their heading below 1024px. Grid follows the writing direction, so the
+   content column offsets toward the inline end in both scripts. */
+.sec__grid { display: grid; }
+
+/* A grid item's automatic minimum size is its content's min-content width, and
+   that is measured through the item — so a scroll container nested inside one
+   cannot shrink the track. Without this the lane diagram's 560px floor widens
+   the whole column and the page scrolls sideways below 1024px. */
+.sec__grid > * { min-width: 0; }
+
+.sec__num {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--signal);
+  line-height: 1.4;
+  margin-block-end: var(--s-3);
+}
+
+.sec__body > * + * { margin-block-start: var(--s-3); }
+
+.sec__body p { max-width: var(--measure); }
+
+/* Diagrams, card grids and media are the only things allowed the full column. */
+.sec__body--wide p { max-width: none; }
+
+/* --- Sticky bar ----------------------------------------------------------- */
+
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-block-end: 1px solid var(--rule);
+}
+
+.bar__in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--bar-h);
+}
+
+.bar__id {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  display: none;
+}
+
+/* The section index scrolls inside its own box at narrow widths rather than
+   pushing the page into a horizontal scroll. */
+.bar__nav {
+  display: flex;
+  gap: var(--s-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline-end: auto;
+}
+
+.bar__nav::-webkit-scrollbar { display: none; }
+
+.bar__nav a {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  padding-block: var(--s-1);
+  border-block-end: 1px solid transparent;
+  transition: color 240ms var(--ease), border-color 240ms var(--ease);
+}
+
+.bar__nav a:hover { color: var(--ink); }
+
+.bar__nav a[aria-current="true"] {
+  color: var(--signal);
+  border-block-end-color: var(--signal);
+}
+
+.bar__lang a {
+  font-family: var(--body);
+  font-size: var(--t-2);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: 2px;
+  transition: border-color 240ms var(--ease), color 240ms var(--ease);
+}
+
+.bar__lang a:hover { border-color: var(--signal); color: var(--signal); }
+
+/* --- Hero ----------------------------------------------------------------- */
+
+.hero > .wrap { padding-block: var(--s-5) var(--s-6); }
+
+.hero h1 { font-size: var(--t-5); }
+
+.hero__role {
+  font-size: var(--t-3);
+  margin-block-start: var(--s-1);
+  max-width: var(--measure);
+}
+
+.hero__aff {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--muted);
+  margin-block-start: var(--s-1);
+}
+
+.standfirst {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-6);
+  line-height: var(--display-leading);
+  letter-spacing: var(--tracking);
+  margin-block-start: var(--s-5);
+  max-width: 30ch;
+}
+
+.standfirst-sub {
+  color: var(--muted);
+  margin-block-start: var(--s-3);
+  max-width: var(--measure);
+}
+
+.hero__contact {
+  font-family: var(--label);
+  font-size: var(--t-2);
+  color: var(--muted);
+  margin-block-start: var(--s-4);
+  max-width: var(--measure);
+}
+
+/* A URL broken across lines at its own hyphen reads as two URLs. */
+.hero__contact a, .close__contact a { white-space: nowrap; }
+
+.hero--case > .wrap { padding-block: var(--s-4) var(--s-5); }
+
+.cs__index, .sys__index {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--signal);
+  margin-block-end: var(--s-2);
+}
+
+.cs__context {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  line-height: 1.7;
+  color: var(--muted);
+  margin-block-start: var(--s-2);
+  max-width: var(--measure);
+}
+
+/* --- Links ----------------------------------------------------------------
+   A rule-coloured hairline at rest so links never depend on colour alone;
+   the signal line slides across it on hover. */
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  padding-block-end: 2px;
+  background-image:
+    linear-gradient(var(--signal), var(--signal)),
+    linear-gradient(var(--rule), var(--rule));
+  background-size: 0 1px, 100% 1px;
+  background-position: var(--link-origin, 0 100%), var(--link-origin, 0 100%);
+  background-repeat: no-repeat;
+  transition: background-size 320ms var(--ease);
+}
+
+.link:hover, .link:focus-visible { background-size: 100% 1px, 100% 1px; }
+
+/* --- Practice ------------------------------------------------------------- */
+
+.lede > p + p { margin-block-start: var(--s-3); }
+
+.domain { margin-block-start: var(--s-4); }
+
+.domain h3 {
+  font-family: var(--display);
+  letter-spacing: var(--tracking);
+  font-size: var(--t-4);
+  margin-block-end: var(--s-1);
+}
+
+/* --- Systems -------------------------------------------------------------- */
+
+.sysgrid {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.sys {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+
+/* The one moving part of the card: a signal rule that scales in from the
+   inline start. Hover and keyboard focus both trigger it. */
+.sys__rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: var(--origin-start);
+  transition: transform 320ms var(--ease);
+}
+
+.sys:hover .sys__rule,
+.sys:focus-within .sys__rule { transform: scaleX(1); }
+
+.sys__dg {
+  padding: var(--s-3) var(--s-2);
+  border-block-end: 1px solid var(--rule);
+}
+
+.sys__dg .dg { width: 100%; height: auto; }
+
+.sys__body { padding: var(--s-3); }
+
+.sys__title {
+  font-family: var(--display);
+  letter-spacing: var(--tracking);
+  font-size: var(--t-4);
+}
+
+.sys__link { color: inherit; text-decoration: none; }
+
+.sys__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.sys:hover .sys__link, .sys__link:focus-visible { color: var(--signal); }
+
+.sys__role {
+  font-size: var(--t-2);
+  color: var(--muted);
+  margin-block-start: 2px;
+}
+
+.sys__note { margin-block-start: var(--s-2); }
+
+.sys__context {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  line-height: 1.7;
+  color: var(--muted);
+  margin-block-start: var(--s-2);
+}
+
+.sys__access {
+  display: flex;
+  align-items: center;
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--muted);
+  margin-block-start: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--rule);
+}
+
+.mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: var(--s-1);
+  background: var(--access-private);
+}
+
+.mark--public { background: var(--access-public); }
+
+.sys__more {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--signal);
+  margin-block-start: var(--s-2);
+}
+
+.sys__more::after { content: " \2192"; }
+
+/* The arrow follows the reading direction; a right-pointing glyph parked at the
+   visual left of an RTL line reads backwards. */
+[dir="rtl"] .sys__more::after { content: " \2190"; }
+
+/* --- Figures -------------------------------------------------------------- */
+
+.figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--s-2);
+  margin-block-start: var(--s-3);
+}
+
+.figs__v {
+  display: block;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: var(--t-5);
+  line-height: 1;
+  letter-spacing: var(--tracking);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.figs__c {
+  display: block;
+  font-family: var(--label);
+  font-size: var(--t-1);
+  line-height: 1.4;
+  color: var(--muted);
+  margin-block-start: 6px;
+}
+
+/* Four figures auto-fitting at card width give three columns and an orphan.
+   Two columns divide evenly and leave the numerals room to be large. */
+.sys .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+#evidence .figs { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+#evidence .figs__v { font-size: var(--t-6); }
+
+/* --- Decisions, and the case study decision — the inverted sections -------
+   Overriding the colour tokens locally means every rule above inherits the
+   dark palette without a single duplicated declaration. The signal is lifted
+   to #D9663A here: the oxide red reaches only 2.7:1 on this ground, the
+   lifted tone reaches 5.2:1. */
+
+.deep {
+  --ink:     var(--ink-invert);
+  --surface: #1F1E19;
+  --muted:   #A8A29A;
+  --faint:   #8B857A;
+  --rule:    #3A362E;
+  --signal:  #D9663A;
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-block-start: 0;
+}
+
+.deep > .wrap { padding-block: var(--s-6); }
+
+.deep__lede {
+  font-family: var(--label);
+  font-size: var(--t-2);
+  color: var(--muted);
+}
+
+.decision, .dblock { margin-block-start: var(--s-5); }
+
+.decision + .decision, .dblock + .dblock {
+  padding-block-start: var(--s-5);
+  border-block-start: 1px solid var(--rule);
+}
+
+.decision h3 {
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: calc(var(--body-size) * 1.12);
+  line-height: var(--body-leading);
+  letter-spacing: 0;
+  margin-block-end: var(--s-1);
+}
+
+/* This is where the reader slows: one notch larger than the sections above. */
+.decision p, .dblock p {
+  font-size: calc(var(--body-size) * 1.12);
+  max-width: var(--measure);
+}
+
+.dblock__label {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--signal);
+  line-height: 1.4;
+  margin-block-end: var(--s-2);
+}
+
+/* --- Access banner -------------------------------------------------------- */
+
+.banner {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: var(--s-3);
+  max-width: var(--measure);
+}
+
+.banner__mark {
+  display: flex;
+  align-items: center;
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.banner--public .mark { background: var(--access-public); }
+
+.banner__text {
+  font-size: var(--t-2);
+  color: var(--muted);
+  margin-block-start: var(--s-2);
+}
+
+.banner__act { margin-block-start: var(--s-3); }
+
+.btn {
+  display: inline-block;
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  padding: var(--s-1) var(--s-2);
+  transition: background-color 240ms var(--ease), color 240ms var(--ease);
+}
+
+.btn:hover { background: var(--ink); color: var(--paper); }
+
+.btn--off {
+  color: var(--faint);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.btn--off:hover { background: none; color: var(--faint); }
+
+/* --- Structure diagram --------------------------------------------------- */
+
+/* The lane diagram has a floor below which it stops being legible, so it
+   scrolls inside its own box rather than squashing or widening the page. */
+.lanewrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: var(--s-3) var(--s-2);
+}
+
+.dg--lane { min-width: 560px; }
+
+.dg__box { fill: none; stroke: var(--rule); stroke-width: 1; }
+
+.dg__box--sig { stroke: var(--signal); }
+
+.dg__line { fill: none; stroke: var(--rule); stroke-width: 1; }
+
+.dg__head { fill: var(--rule); stroke: none; }
+
+.dg__t {
+  fill: var(--ink);
+  font-family: var(--label);
+  font-size: 11px;
+}
+
+.dg--lane .dg__t { font-size: 12px; }
+
+.dg__t--sig { fill: var(--signal); }
+
+.dg__lane { fill: var(--faint); font-size: 10px; }
+
+.dg--lane .dg__lane { font-size: 10px; }
+
+/* --- Media --------------------------------------------------------------- */
+
+.media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s-3);
+}
+
+.media__item img, .media__item video {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.media__item figcaption {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--muted);
+  margin-block-start: var(--s-1);
+}
+
+.media__empty {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--faint);
+}
+
+/* --- Tools --------------------------------------------------------------- */
+
+.tool { margin-block-start: var(--s-4); }
+
+.tool__label {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--signal);
+}
+
+.tool__items {
+  font-family: var(--mono);
+  font-size: var(--t-2);
+  line-height: 1.85;
+  margin-block-start: var(--s-1);
+  max-width: var(--measure);
+}
+
+/* --- Close, other systems, footer ---------------------------------------- */
+
+.close__certs { color: var(--muted); font-size: var(--t-2); }
+
+.close__contact {
+  font-family: var(--label);
+  font-size: var(--t-2);
+  color: var(--muted);
+}
+
+.more li + li { margin-block-start: var(--s-2); }
+
+.more a { font-size: var(--t-3); }
+
+.foot {
+  border-block-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: var(--t-1);
+  line-height: 1.7;
+}
+
+.foot > .wrap { padding-block: var(--s-4); }
+
+/* --- Reveal --------------------------------------------------------------- */
+
+/* Elements are visible by default. main.js adds `.js` to <html> only when it
+   intends to animate, so a JavaScript-free page renders in full. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* --- Breakpoint: 640px ---------------------------------------------------- */
+
+@media (min-width: 640px) {
+  .wrap { padding-inline: var(--s-4); }
+
+  .sec > .wrap { padding-block: var(--s-6); }
+
+  .bar__id { display: block; }
+
+  .hero > .wrap { padding-block: var(--s-6) var(--s-7); }
+
+  .hero--case > .wrap { padding-block: var(--s-5) var(--s-6); }
+
+  .hero h1 { font-size: var(--t-6); }
+
+  .hero__role { font-size: var(--t-4); }
+
+  .standfirst { font-size: var(--t-7); }
+
+  .domain h3 { font-size: var(--t-5); }
+
+  .sys__body { padding: var(--s-4); }
+
+  .sys__dg { padding: var(--s-4) var(--s-3); }
+
+  .deep > .wrap { padding-block: var(--s-7); }
+}
+
+/* --- Breakpoint: 900px ---------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .sysgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --- Breakpoint: 1024px --------------------------------------------------- */
+
+@media (min-width: 1024px) {
+  .wrap { padding-inline: var(--s-5); }
+
+  .sec__grid {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: var(--s-5);
+    align-items: start;
+  }
+
+  .sec__num { margin-block-end: 0; }
+
+  .standfirst { font-size: var(--t-8); }
+}
+
+/* --- Right-to-left -------------------------------------------------------
+   The whole of the Arabic pages' typographic difference lives in this one
+   token block: a smaller body at a longer leading, a shorter measure, looser
+   heading leading, no tracking, and IBM Plex Sans Arabic in place of IBM Plex
+   Serif — which has no Arabic glyphs and must never be applied to Arabic text.
+   Below it, the handful of rules that reverse a physical origin. */
+
+[dir="rtl"] {
+  --body:            var(--sans-ar);
+  --display:         var(--sans-ar);
+  --display-weight:  600;
+  --label:           var(--sans-ar);
+  --body-size:       1rem;
+  --body-leading:    1.85;
+  --display-leading: 1.35;
+  --tracking:        0;
+  --measure:         62ch;
+
+  --origin-start: 100% 50%;
+  --link-origin:  100% 100%;
+}
+
+[dir="rtl"] h1 { font-weight: 600; }
+
+[dir="rtl"] .tool__items { font-family: var(--sans-ar); }
+
+/* Plex Mono has no Arabic glyphs, so diagram and figure text falls back to
+   Plex Sans Arabic; the numerals in .figs__v stay Western throughout. */
+[dir="rtl"] .dg__t { font-family: var(--sans-ar); }
+
+/* The flow mirrors so arrows follow the reading direction, and each label
+   counter-mirrors around its own box so the glyphs stay the right way round.
+   This is exact only because every <text> is middle-anchored. */
+[dir="rtl"] .dg__flow {
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
+[dir="rtl"] .dg__t {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Arabic letterforms join. Tracking breaks the joins and reads as broken type
+   to a native reader, so it is switched off unconditionally here — including
+   inside the dir="ltr" runs that carry Latin technical terms. */
+[dir="rtl"], [dir="rtl"] * { letter-spacing: normal; }
+
+/* Latin-only labels are the only place tracking and uppercasing apply. */
+[dir="ltr"] .sec__num,
+[dir="ltr"] .tool__label,
+[dir="ltr"] .dblock__label,
+[dir="ltr"] .figs__c,
+[dir="ltr"] .dg__lane {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+
+[dir="ltr"] .cs__index,
+[dir="ltr"] .sys__index,
+[dir="ltr"] .sys__more,
+[dir="ltr"] .bar__nav a,
+[dir="ltr"] .bar__id,
+[dir="ltr"] .btn {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+[dir="ltr"] .cs__context,
+[dir="ltr"] .sys__context,
+[dir="ltr"] .sys__access,
+[dir="ltr"] .hero__aff,
+[dir="ltr"] .hero__contact,
+[dir="ltr"] .close__contact,
+[dir="ltr"] .foot { letter-spacing: .04em; }
+
+/* --- Owner mode ---------------------------------------------------------
+   Loaded only when the URL carries ?edit=1. Everything here is inert without
+   a token; see edit.js. */
+
+.ed {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 70;
+  background: var(--paper-deep);
+  color: var(--ink-invert);
+  border-block-start: 2px solid var(--signal);
+  font-family: var(--label);
+  font-size: var(--t-1);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.ed__in { padding: var(--s-2) var(--s-3); }
+
+.ed__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  align-items: center;
+  margin-block-start: var(--s-1);
+}
+
+.ed h2 {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: #D9663A;
+  letter-spacing: .1em;
+  margin-block-end: var(--s-1);
+}
+
+.ed button, .ed label.ed__file {
+  font-family: var(--label);
+  font-size: var(--t-1);
+  color: var(--ink-invert);
+  background: none;
+  border: 1px solid #3A362E;
+  padding: 6px var(--s-2);
+  cursor: pointer;
+}
+
+.ed button:hover:not(:disabled), .ed label.ed__file:hover { border-color: #D9663A; }
+
+.ed button:disabled { color: #8B857A; cursor: not-allowed; }
+
+.ed button.ed__save { border-color: #D9663A; color: #D9663A; }
+
+.ed__file input { position: absolute; inset-inline-start: -9999px; }
+
+.ed__why { color: #A8A29A; }
+
+.ed__msg { margin-block-start: var(--s-1); white-space: pre-wrap; }
+
+.ed__msg--ok { color: #7FB069; }
+
+.ed__msg--err { color: #E2725B; }
+
+.ed [contenteditable] {
+  outline: 1px dashed var(--signal);
+  outline-offset: 3px;
+}
+
+body.ed-on { padding-block-end: 40vh; }
+
+/* --- Reduced motion ------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+
+  /* The signal rule on a card is decorative; without motion it is simply on. */
+  .sys__rule { transform: scaleX(1); }
+
+  /* The progress rule is transform-driven and carries no information the
+     scrollbar does not. */
+  .progress { display: none; }
+}
