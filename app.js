@@ -22,12 +22,6 @@ const agents = [
  ['FLUX','Automation','I connect Arabic messages about the same problem and keep the original reports.',0]
 ];
 const picks=[[1,'Pulga'],[3,'VOC-360'],[2,'Aerial Traffic'],[0,'Moodle']];
-const stories={
- 1:['How can a team check conflicting accounts of a crisis?',['Gather sources','Compare accounts','Review the evidence']],
- 0:['What connects recurring complaints from citizens?',['Group complaints','Check procedures','Report in Arabic']],
- 3:['How do you measure traffic flow from a drone video?',['Track vehicles','Count crossings','Calibrate speed']],
- 5:['What happens when the same playback event arrives twice?',['Receive events','Spot a repeat','Count once']]
-};
 const dialog = $('#project');
 const contact = $('#contact');
 const email = $('#mailApp').getAttribute('href').slice('mailto:'.length);
@@ -105,15 +99,15 @@ function search(){
 $('#search').oninput=search;search();
 
 const chapters=[
- ['Check the story.', 'A witness says a street is open. A closure notice says otherwise. Tap SCOUT to investigate Amman, or spin the globe and pick a city.'],
- ['Find the pattern.', 'Three residents describe the same water outage in different words. Tap a letter and FLUX will read it, sort it and keep the original.'],
- ['Follow one car.', 'A drone sees the same car in many frames. Tap a vehicle to watch LENS follow its route through the crossing.'],
- ['Count it once.', 'A student watches 30 seconds of video and loses connection. Press the orange key to see what BYTE does when the player sends the same event twice.']
+ ['Check the story.', 'A witness says a street is open. A closure notice says otherwise. Scroll to check the timeline in Amman. You can also spin the globe to explore other cities.'],
+ ['Find the pattern.', 'Three residents describe the same water outage in different words. Scroll to see how FLUX connects the reports and keeps the original messages.'],
+ ['Follow one car.', 'A drone sees the same car in many frames. Scroll to follow the yellow taxi through the crossing, or select another vehicle.'],
+ ['Count it once.', 'A student watches 30 seconds of video and loses connection. Scroll to see how BYTE handles a second copy of the same event.']
 ];
 const hints=['Tap SCOUT or a pin · Drag to spin','Tap FLUX or a moving letter','Tap LENS or a car','Tap BYTE or the orange key'];
 function explain({index,subject,choice}){
  const examples=[
-  ['Amman','road closure','A witness sees cars moving. The closure notice expired yesterday.'],
+  ['Amman','road closure','A witness sees cars moving. The closure notice expired before the sighting.'],
   ['Paris','station access','A passenger found the entrance closed. The notice refers to a different entrance.'],
   ['New York','bridge traffic','One report says the bridge is closed. The restriction only applies to trucks.'],
   ['São Paulo','bus service','The timetable shows a stop in service. A newer notice moves it around the corner.'],
@@ -200,7 +194,7 @@ function sceneFor(i,into){
  stage.querySelector('.hint').textContent=hints[i];
  stage.querySelector('canvas').setAttribute('aria-label',hints[i]+'. Enter to interact, arrow keys to turn the scene.');
  if(!loaded){
-  const script=document.createElement('script');script.src='stage.js';script.onerror=()=>{loaded=false};document.body.append(script);loaded=true;
+  const script=document.createElement('script');script.src='stage.js?v=scroll3';script.onerror=()=>{loaded=false};document.body.append(script);loaded=true;
  }
  stage.dispatchEvent(new Event('changeScene'));
 }
@@ -321,11 +315,12 @@ function go(i){
  dialog.scrollTop=gotoY(i);
  updateScene();
 }
+const reader=makeReader({dialog,stage,featured,projects,squads,agents,picks,dest,mini,collect,still});
 function updateScene(){
  scrollFrame=0;
  if(!dialog.open)return;
  if(chapter===-1){
-  stage.dataset.scrub=clamp(dialog.scrollTop/(dialog.clientHeight*.7));
+  reader.scroll();
   return;
  }
  const y=dialog.scrollTop;
@@ -334,6 +329,12 @@ function updateScene(){
  if(i!==chapter)activate(i);
  const t=(y-gotoY(i))/Math.max(1,stops[i].panel.offsetHeight);
  stage.dataset.scrub=clamp(t*2);
+ if(i<4&&t>.11&&!findings[i]){
+  stage.dispatchEvent(new Event('tourDemo'));
+  const choice=[0,0,2,0][i];
+  showFinding({index:i,choice,subject:['Amman','المي مقطوعة','Yellow taxi','Playback event'][i]});
+  collect(i);
+ }
  $('#journey').style.transform='scaleX('+clamp(y/Math.max(1,dialog.scrollHeight-dialog.clientHeight))+')';
 }
 dialog.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScene)},{passive:true});
@@ -359,6 +360,7 @@ dialog.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft')go(chapter-1);
 });
 function route(){
+ reader.close();
  if(contact.open)contact.close();
  const touring=/^#tour[/][1-5]$/.test(location.hash);
  const id=location.hash.startsWith('#project/')?slugs.indexOf(location.hash.slice(9)):-1;
@@ -378,18 +380,21 @@ function route(){
   $('#exit').focus({preventScroll:true});return;
  }
  chapter=-1;
- const p=projects[id],story=stories[id],crewIndex=squads.findIndex(ids=>ids.includes(id)),name=agents[crewIndex][0];
+ const p=projects[id],crewIndex=squads.findIndex(ids=>ids.includes(id)),name=agents[crewIndex][0];
  const i=featured.indexOf(agents[crewIndex][3]);
  $('#copy').textContent='Copy link';
+ if(featured.includes(id)){
+  casePage.hidden=true;
+  reader.mount(i,sceneFor);
+  $('#back').focus({preventScroll:true});
+  return;
+ }
  $('#copyBlock').innerHTML=`<div class="mono">${name}　/　${p.category}</div><h2 id="title">${p.title}</h2>
- <p>${story?story[0]:p.description}</p>${tags(p)}
- ${story?'<div class="outcome" id="insight" aria-live="polite" hidden></div>':''}
- <a class="pill playMission" href="#tour/${i+1}">Play ${name}’s mission</a>`;
- if(story){casePage.insertBefore(stage,$('#body'));sceneFor(i,casePage)}
- else{stage.hidden=true;casePage.insertBefore(stage,$('#body'))}
+ <p>${p.description}</p>${tags(p)}
+ <a class="pill playMission" href="${dest(featured[i])}">Explore ${name}’s story</a>`;
+ stage.hidden=true;casePage.insertBefore(stage,$('#body'));
  const next=order[(order.indexOf(id)+1)%order.length];
- $('#body').innerHTML=`${story?'<ol>'+story[1].map(t=>'<li>'+t+'</li>').join('')+'</ol><p>'+p.description+'</p>':''}
- ${p.work?'<h3>My contribution</h3><p>'+p.work+'</p>':''}
+ $('#body').innerHTML=`${p.work?'<h3>My contribution</h3><p>'+p.work+'</p>':''}
  ${p.url?'<a class="pill" href="'+p.url+'">View source</a>':''}
  <h3>More with ${name}</h3>
  ${squads[crewIndex].filter(n=>n!==id).map(n=>'<a class="row" href="'+dest(n)+'">'+projects[n].title+'</a>').join('')}
@@ -413,11 +418,11 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#project/"],a[href^="#tour/"]');
  if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- const el=a.matches('.pin')?a:null,r=el?.getBoundingClientRect();
+ const el=a.matches('.pin')?a:a.querySelector('.mini'),r=el?.getBoundingClientRect();
  arrival=!!el&&a.classList.contains('pin');
  delete $('.team').dataset.attention;
  history.pushState({fromPortfolio:true},'',a.hash);route();
- if(r&&!still())launch(r,Number(el.className.slice(-1)));
+ if(r&&!still())launch(r,Number(el.dataset.sprite??el.className.slice(-1)));
 });
 $('#back').onclick=back;
 dialog.oncancel=e=>{e.preventDefault();back()};
