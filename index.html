@@ -3,10 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORQEN — Yaman Obiedat</title>
-<link rel="canonical" href="https://yaman-obiedat-portfolio.yamanobiedat108.chatgpt.site/">
-<meta http-equiv="refresh" content="0;url=https://yaman-obiedat-portfolio.yamanobiedat108.chatgpt.site/">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:30rem;padding:2rem}a{display:inline-block;padding:.7em 1.1em;background:CanvasText;color:Canvas;border-radius:3rem;font-weight:bold}a:focus-visible{outline:3px solid CanvasText;outline-offset:5px}</style>
+<meta name="theme-color" content="#ff500e">
+<title>ORQEN — Yaman Obiedat · AI Systems Engineer</title>
+<meta name="description" content="Explore Yaman Obiedat’s work in multi-agent research, computer vision, Arabic NLP and software engineering in Amman, Jordan.">
+<link rel="canonical" href="https://yamanoe.github.io/">
+<meta property="og:title" content="ORQEN · Yaman Obiedat">
+<meta property="og:type" content="website">
+<meta property="og:description" content="One engineer. Four interactive agents. Explore my work in AI, computer vision and software engineering.">
+<meta property="og:url" content="https://yamanoe.github.io/">
+<meta property="og:image" content="https://yamanoe.github.io/assets/team.webp">
+<meta property="og:image:alt" content="Yaman and the four ORQEN agents">
+<link rel="icon" href="assets/hood.svg">
+<link rel="preload" href="assets/type.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="faces.js" defer></script>
+<script src="app.js" defer></script>
 </head>
-<body><main><h1>ORQEN</h1><p>Yaman Obiedat’s portfolio has moved.</p><a href="https://yaman-obiedat-portfolio.yamanobiedat108.chatgpt.site/">Open the new portfolio</a></main></body>
-</html>
+<body>
+<header>
+<a class="brand" href="#home"><img src="assets/hood.svg" alt="">ORQEN</a>
+<nav><a class="tourLink" href="#tour/1">Tour</a><a href="#work">Work</a><a href="#crew">Crew</a><a href="#about">About</a></nav>
+<div class="actions"><button id="motion" aria-label="Pause motion" title="Pause motion"></button><button class="outline" aria-haspopup="dialog" aria-controls="contact">Let’s talk</button></div>
+<div id="progress"></div>
+</header>
+<main>
+<section id="home">
+<div class="intro">
+<div class="mono">Yaman Obiedat　/　AI engineer</div>
+<h1><span>One engineer.</span><span>Multiple</span><span>agents.</span></h1>
+<div class="actions"><a class="pill" href="#tour/1">Start the tour</a><a href="#work">View work</a></div>
+<div class="contacts" aria-label="Contact Yaman">
+<button aria-haspopup="dialog" aria-controls="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Contact</button>
+<a href="https://github.com/YAMANOE" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+</div>
+</div>
+<div class="team" role="group" aria-label="Open Yaman’s LinkedIn or explore an agent’s work"><img src="assets/team.webp" alt="SCOUT holds the hood, BYTE rests above, LENS grips the drawstring and FLUX stands on the open palm." fetchpriority="high" width="1254" height="1254"><a class="identity" href="https://www.linkedin.com/in/yaman-obiedat" target="_blank" rel="noopener noreferrer" aria-label="Yaman Obiedat on LinkedIn (opens in a new tab)">
+<span class="networkMark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.2" cy="5.3" r="2.1"/><path d="M3.4 9h3.7v11.6H3.4zM9.5 9H13v1.6h.05A3.98 3.98 0 0 1 16.7 8.7c3.8 0 4.5 2.4 4.5 5.6v6.3h-3.7v-5.7c0-1.4 0-3.2-1.98-3.2-2 0-2.3 1.5-2.3 3.1v5.8H9.5z"/></svg></span>
+<span class="networkLabel">Yaman · LinkedIn</span></a><div class="invite mono">Pick a robot</div></div>
+</section>
+<div class="belt mono"><span>Amman, Jordan　<time></time></span><a href="#crew">Meet the crew</a></div>
+<section id="work">
+<div class="line"><div><div class="mono">01 / Portfolio</div><h2>Selected work<span>.</span></h2></div>
+<div class="switch"><button aria-pressed="true" id="gallery">Gallery</button><button aria-pressed="false" id="list">All 12</button></div></div>
+<div id="cards"></div>
+<div id="archive" hidden><input type="search" id="search" placeholder="Search by project, skill or technology" aria-label="Search projects"><div id="results"></div></div>
+</section>
+<section id="crew">
+<div class="mono">02 / The crew</div>
+<h2>Pick your agent<span>.</span></h2>
+<div id="crewTabs"></div>
+<div class="crewStage"><div class="model"></div><div id="agent" aria-live="polite"></div></div>
+</section>
+<section id="about">
+<div class="mono">03 / Behind ORQEN</div>
+<h2>Hi, I’m Yaman.</h2>
+<div class="bio"><p>I’m an AI systems engineer in Amman, Jordan. I build tools that help people investigate complaints in Arabic, check evidence in crisis reports and measure traffic from drone footage.</p>
+<div><p>Data Science &amp; AI · Yarmouk University<br>AI Development · 9xAI at HTU</p>
+<button class="pill" aria-haspopup="dialog" aria-controls="contact">Contact me</button></div></div>
+</section>
+</main>
+<footer><a href="#home">ORQEN</a><button aria-haspopup="dialog" aria-controls="contact">Contact</button><a href="https://github.com/YAMANOE" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/yaman-obiedat" target="_blank" rel="noopener noreferrer">LinkedIn</a></footer>
+<dialog id="project" aria-label="Project">
+<div class="tourBar" hidden><button id="exit">× Exit tour</button><div id="stops"></div><button id="skip">Skip</button><div id="journey"></div></div><div class="bar"><button id="back">Back</button><button id="copy">Copy link</button><button id="next">Next</button></div>
+<article id="case">
+<div id="copyBlock"></div>
+<div id="diorama">
+<div class="model"></div>
+<div class="viewport"><canvas aria-label="Tap the robot to explore" tabindex="0"></canvas><span class="beacon" hidden aria-hidden="true"></span><div class="caption" role="status" hidden></div></div>
+<div class="controls"><span class="hint"></span><button class="pause">Pause</button><button class="reset">Reset</button></div>
+</div>
+<div id="body"></div>
+</article><div id="rig"><div class="mount"></div></div><div id="trail" hidden></div><div class="tourFoot" hidden><button id="prev">Previous</button><span class="mono">Scroll to explore</span><button id="advance">Next</button></div>
+<div id="handoff" aria-hidden="true"></div></dialog>
+<dialog id="contact" aria-labelledby="contactTitle">
+ <div class="contactPanel">
+  <div class="contactHead">
+   <span class="mono"><img src="assets/hood.svg" width="36" height="28" alt="">Yaman Obiedat</span>
+   <button id="closeContact" aria-label="Close contact options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <h2 id="contactTitle">Let’s talk<span>.</span></h2>
+  <div class="contactOptions">
+   <a id="gmail" target="_blank" rel="noopener noreferrer" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5l9 7 9-7v14M3 9l9 7 9-7"/></svg>Write in Gmail
+   </a>
+   <a id="mailApp" href="mailto:yamanobiedat5@gmail.com">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Open mail app
+   </a>
+   <button id="copyEmail">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h8a3 3 0 0 1 2 1"/></svg><span>Copy email</span>
+   </button>
+  </div>
+  <p id="contactStatus" role="status"></p>
+  <input id="manualEmail" aria-label="Yaman’s email address" readonly hidden>
+ </div>
+</dialog>
+<div class="follower" aria-hidden="true"><b></b></div>
+</body></html>
