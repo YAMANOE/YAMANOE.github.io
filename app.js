@@ -138,20 +138,88 @@ function crew(i){
  $('#agent').innerHTML=`<div class="mono">${role} agent　/　0${i+1}</div><h3>${name}</h3><p>${line}</p><div class="actions"><a class="pill" href="${dest(id)}">Explore ${picks[k][1]}</a><a href="#tour/${k+1}">Play mission</a></div>`;
  reveal($('#agent'));reveal($('.crewStage .model'));
 }
-$('.team').insertAdjacentHTML('beforeend',crewLights('hero'));
-agents.forEach(([name,role,_,id],i)=>{
- const a=document.createElement('a');
- a.className='pin p'+i;
- const attention=()=>{$('.team').dataset.attention=i};
- const release=()=>{delete $('.team').dataset.attention};
- a.onpointerenter=attention;a.onfocus=attention;a.onpointerleave=release;a.onblur=release;
- a.href=dest(id);a.setAttribute('aria-label',name+' — open '+projects[id].title);
- a.innerHTML='<span class="bubble">'+name+' · '+picks[featured.indexOf(id)][1]+'</span>';
- $('.team').append(a);
+const team=$('.team'),portrait=$('.portrait'),portfolioLinks=[];
+portrait.insertAdjacentHTML('beforeend',crewLights('hero'));
+
+// Share the featured order with the gallery, the project reader and the tour.
+function spotlight(k,interacting=false){
+ const [i]=picks[k];
+ if(interacting)team.dataset.attention=i;
+ else delete team.dataset.attention;
+ portfolioLinks.forEach(([pin,link],index)=>{
+  pin.classList.toggle('highlight',index===k);
+  link.classList.toggle('highlight',index===k);
+ });
+}
+const restingProject=picks.findIndex(([i])=>agents[i][0]==='LENS');
+picks.forEach(([i,label],k)=>{
+ const [name,,,id]=agents[i],number=String(k+1).padStart(2,'0');
+ const pin=document.createElement('a'),link=document.createElement('a');
+ pin.className='pin p'+i;
+ pin.dataset.sprite=i;
+ pin.setAttribute('aria-label',name+' — open '+projects[id].title);
+ const arrow='<svg class="arrow" aria-hidden="true"><use href="#out"/></svg>';
+ pin.innerHTML='<span class="bubble"><span class="number">'+number+'</span><span class="pinName">'+label+arrow+'</span></span>';
+ link.innerHTML='<span class="index">'+number+'</span><span class="title">'+label+'</span>'+arrow;
+ for(const a of [link,pin]){
+  a.href=dest(id);
+  a.onfocus=()=>spotlight(k,true);
+  a.onblur=()=>spotlight(restingProject);
+  a.onpointerenter=e=>{if(e.pointerType!=='touch')spotlight(k,true)};
+  a.onpointerleave=()=>{if(!a.matches(':focus-visible'))spotlight(restingProject)};
+ }
+ team.append(pin);
+ $('#featured').append(link);
+ portfolioLinks.push([pin,link]);
+});
+spotlight(restingProject);
+agents.forEach(([name],i)=>{
  const b=document.createElement('button');
  b.innerHTML=mini(i)+name;
  b.onclick=()=>crew(i);$('#crewTabs').append(b);
 });
+
+// Reveal the hood first and each agent in turn. Keep one intact image beneath
+// the highlights, so goggles, fingers and the drawstring never drift apart.
+function welcome(){
+ if(still()||scrollY>0||location.hash&&location.hash!=='#home'||!CSS.supports('mask-image','radial-gradient(black, transparent)'))return;
+ const points=[[53,48,0,26],[30,30,320,20],[86,43,460,24],[21,69,600,27],[59,15,740,23],[50,54,790,120]];
+ const start=performance.now();
+ const pic=portrait.querySelector('img');
+ let frame;
+ function clear(){
+  cancelAnimationFrame(frame);
+  portrait.style.removeProperty('mask-image');
+  portrait.style.removeProperty('-webkit-mask-image');
+  team.classList.remove('entering');
+  team.removeEventListener('focusin',clear);
+  team.removeEventListener('pointerdown',clear);
+  window.removeEventListener('motion',clear);
+ }
+ function revealTeam(now){
+  const ms=now-start;
+  if(still()||scrollY>6||dialog.open||ms>1320){clear();return}
+  const mask=points.map(([x,y,delay,max])=>{
+   const progress=clamp((ms-delay)/510);
+   const radius=max*(1-Math.pow(1-progress,3));
+   return 'radial-gradient(circle at '+x+'% '+y+'%, black '+Math.max(0,radius-6)+'%, transparent '+radius+'%)';
+  }).join(',');
+  portrait.style.maskImage=mask;
+  portrait.style.webkitMaskImage=mask;
+  frame=requestAnimationFrame(revealTeam);
+ }
+ if(!pic.complete){
+  pic.addEventListener('load',welcome,{once:true});
+  return;
+ }
+ team.addEventListener('focusin',clear);
+ team.addEventListener('pointerdown',clear);
+ window.addEventListener('motion',clear);
+ team.classList.add('entering');
+ revealTeam(start);
+}
+welcome();
+
 crew(0);
 let loaded=false, origin=null, chapter=-1, scrollFrame=0;
 const findings=[],played=new Set(), stops=[];
@@ -420,7 +488,7 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  const el=a.matches('.pin')?a:a.querySelector('.mini'),r=el?.getBoundingClientRect();
  arrival=!!el&&a.classList.contains('pin');
- delete $('.team').dataset.attention;
+ spotlight(restingProject);
  history.pushState({fromPortfolio:true},'',a.hash);route();
  if(r&&!still())launch(r,Number(el.dataset.sprite??el.className.slice(-1)));
 });
@@ -436,12 +504,87 @@ if(!location.hash&&[1,2,3,4,5].includes(startChapter))history.replaceState(null,
 addEventListener('hashchange',route);
 route();
 
-const team=$('.team'),cards=Array.from(document.querySelectorAll('.poster'));
+const menu=$('#menu'),primary=$('#primary');
+function setMenu(open){
+ primary.classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',String(open));
+ menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+ if(open)primary.querySelector('a').focus({preventScroll:true});
+}
+menu.onclick=()=>setMenu(!primary.classList.contains('open'));
+document.addEventListener('click',e=>{
+ if(primary.classList.contains('open')&&!e.target.closest('#menu,#motion'))setMenu(false);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&primary.classList.contains('open')){
+  setMenu(false);menu.focus({preventScroll:true});
+ }
+});
+document.addEventListener('focusin',e=>{
+ if(primary.classList.contains('open')&&!e.target.closest('#primary,#menu'))setMenu(false);
+});
+matchMedia('(max-width:760px)').addEventListener('change',()=>setMenu(false));
+
+// Measure the two real text endpoints only on layout changes. During the handoff,
+// inert copies cross the sticky header while the semantic h1 stays in the page.
+const words=[...document.querySelectorAll('h1 span')].map((source,i)=>{
+ const copy=document.createElement('span');
+ copy.className='flyingWord';
+ copy.setAttribute('aria-hidden','true');
+ copy.textContent=source.textContent;
+ copy.hidden=true;
+ document.body.append(copy);
+ return {source,copy,target:document.querySelectorAll('.signature span')[i]};
+});
+let distance,previousNameState;
+function measureName(){
+ const startSize=parseFloat(getComputedStyle($('#name')).fontSize);
+ for(const item of words){
+  const box=item.source.getBoundingClientRect();
+  item.start={x:box.x,y:box.y+scrollY,height:box.height};
+  item.end=item.target.getBoundingClientRect();
+  item.ratio=parseFloat(getComputedStyle(item.target).fontSize)/startSize;
+  item.copy.style.fontSize=startSize+'px';
+ }
+ distance=Math.max(95,words[1].start.y+words[1].start.height-$('header').offsetHeight);
+ previousNameState=null;
+ dockName();
+}
+function dockName(){
+ const t=still()?Number(scrollY>=distance):clamp(scrollY/distance);
+ if(t===previousNameState)return;
+ previousNameState=t;
+ const moving=t>0&&t<1;
+ root.classList.toggle('flying',moving);
+ root.classList.toggle('docked',t===1);
+ // Keep the two lines separated until both words fit side by side.
+ const [first,last]=words;
+ const stack=last.end.y>first.end.y+1;
+ const u=stack?t:clamp(t/.8);
+ const p=u+u*u-u*u*u;
+ const top=first.start.y+(first.end.y-first.start.y)*t;
+ const gap=first.start.height*(1-p)+p*(stack?last.end.y-first.end.y:first.end.height*clamp((1-t)/.2));
+ for(const word of words){
+  const {copy,start,end,ratio}=word;
+  copy.hidden=!moving;
+  if(!moving)continue;
+  const x=start.x+(end.x-start.x)*p;
+  const y=word===last?top+gap:top;
+  copy.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(ratio-1)*p)+')';
+ }
+}
+measureName();
+document.fonts.ready.then(measureName);
+new ResizeObserver(measureName).observe($('#home'));
+addEventListener('resize',measureName);
+addEventListener('motion',measureName);
+
+const cards=Array.from(document.querySelectorAll('.poster'));
 const sections=[...document.querySelectorAll('section')];
 function scrollState(){
+ dockName();
  if(!still()&&!dialog.open){
   const travel=clamp(scrollY/Math.max(innerHeight*.86,$('#home').clientHeight));
-  $('#home').style.setProperty('--pull',travel);
   team.style.setProperty('--pull',travel);
   for(const el of cards){
    const r=el.getBoundingClientRect();
@@ -462,6 +605,7 @@ const follower=$('.follower');
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||root.classList.contains('still'))return;
  const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
+ if(contact.open){follower.classList.remove('show');return}
  if(dialog.open){follower.classList.remove('show');if(chapter===4)followEyes(reunion,x,y);return}
  const rect=team.getBoundingClientRect();
  const followX=Math.max(-1,Math.min(1,3*(e.clientX-rect.left)/rect.width-1.59));

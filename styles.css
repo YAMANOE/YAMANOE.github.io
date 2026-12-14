@@ -11,30 +11,18 @@ h1,h2,h3,p{margin:0}
 header,footer,nav,.line,.actions,.belt,.brand,.bar,.controls,.tags,.switch,#crewTabs,#crewTabs button,.row{display:flex;align-items:center;gap:1.35em}
 header,footer,.belt,.bar,.line{justify-content:space-between}
 header,.belt,footer,.bar{padding-inline:var(--g);height:var(--h)}
-header{position:sticky;top:0;z-index:5;border-bottom:1px solid;transition:background .3s,color .3s}
+header{position:sticky;top:0;z-index:5;border-bottom:1px solid;transition:background .3s,color .3s,border-color .18s}
 header,#home,#about,footer{background:var(--o)}
 header.work,.belt{background:var(--p)}
 header.crew,#crew{background:var(--k);color:var(--p)}
 header.crew img{filter:invert(1)}
 #progress{position:absolute;height:3px;bottom:-2px;left:0;width:100%;transform-origin:left;background:currentColor}
-nav{position:absolute;left:50%;translate:-50% 0;gap:3vw}
-nav a.active,nav a:hover,footer :is(a,button):hover{text-decoration:underline;text-underline-offset:.27em}
-.brand{gap:.28em;font-size:clamp(23px,2.3vw,54px);font-weight:900;letter-spacing:-.05em}
-.brand img{width:1.25em}
 .outline,.pill,.controls button,#motion,.switch button{display:inline-flex;align-items:center;justify-content:center;gap:.75em;padding:.43em 1.1em;border:1.5px solid;border-radius:3em;transition:transform .2s,background .2s}
 #motion{width:2.36em;height:2.36em;padding:0;font-size:.86em}
 .pill{padding:.83em 1.44em;color:var(--p);background:var(--k);border-color:transparent}
 .pill:hover,.outline:hover,#motion:hover{transform:translateY(-3px);box-shadow:0 4px 0 #0004}
-#home{position:relative;overflow:hidden;min-height:clamp(53vw,calc(100svh - var(--h) - 52px),62vw);display:grid;align-items:center;padding:4vw var(--g)}
-.intro{position:relative;z-index:1;pointer-events:none}
-.intro :is(a,button){pointer-events:auto}
-h1,h2,h3{font-weight:840;line-height:.97;letter-spacing:-.044em}
-h1{font-size:7.1vw;margin:.36em 0 .47em}
-h1 span{display:block}
-.team{position:absolute;right:.3%;bottom:-.28%;width:51.4%;line-height:0}
-.team img{width:100%;height:auto}
+h1,h2,h3{font-weight:840;line-height:.97;letter-spacing:-.025em}
 .follower b:before,.follower b:after{content:"";width:19%;height:100%;background:#fffce3;box-shadow:0 0 12px #ffb34b,0 0 24px #fc912f77;border-radius:3em}
-.belt{height:52px;border-bottom:1px solid}
 .follower{position:fixed;inset:0 auto auto 0;pointer-events:none;z-index:10;opacity:0;background:#171614;border:2px solid var(--p);border-radius:60% 60% 40% 40%;width:31px;height:24px;transition:translate .16s ease-out,opacity .15s;rotate:-9deg}
 .follower b{display:flex;justify-content:space-between;margin:6px auto;width:12px;height:8px}
 .follower.show{opacity:1}
@@ -98,25 +86,15 @@ article{padding:3vw var(--g) 7vw;grid-template-columns:43% 1fr;gap:2vw}
 dialog:not(.tour) article:has(#diorama[hidden]){display:block;max-width:1100px;margin:auto}
 @keyframes enter{from{transform:translateY(28px);opacity:0}}
 @keyframes blink{0%,46%,50%,100%{scale:1}48%{scale:1 .09}}
-@keyframes pop{50%{box-shadow:0 0 0 10px #ffffff10}}
-h1 span{animation:enter .55s both}h1 span:nth-child(2){animation-delay:.09s}h1 span:nth-child(3){animation-delay:.18s}
 
 @supports(animation-timeline:view()){
  .card{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
 }
-.still{scroll-behavior:auto}.still *,.still *:before{animation:none!important;transition:none!important}
+.still{scroll-behavior:auto}.still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
 .still .follower{display:none}
 @media(max-width:760px){
  :root{--h:60px;--g:5vw}
  header,footer{font-size:14px;gap:.5em}
- nav{position:static;translate:none;gap:3vw}
- .brand{font-size:19px}.brand img{display:none}
- .outline{display:none}
- #home{display:block;padding:10vw var(--g) 0}
- h1{font-size:13.1vw}
- .team{width:98%;margin:-3vw auto -2vw;position:relative;right:0}
-
- .belt{font-size:10px;height:46px}
  #work,#about,#crew{padding-block:13vw}
  #work>.line{display:block}
  h2{font-size:11.5vw}
@@ -139,29 +117,8 @@ h1 span{animation:enter .55s both}h1 span:nth-child(2){animation-delay:.09s}h1 s
 #motion{font-size:inherit}
 #motion:before{content:"";width:.33em;height:.84em;border-inline:.17em solid}
 .still #motion:before{height:0;width:0;border:solid transparent;border-width:.42em 0 .42em .69em;border-left-color:currentColor;margin-left:.12em}
-h1,h2,h3{letter-spacing:-.025em}
-h1{font-size:6.88vw;line-height:1.01}
-@media(max-width:760px){
-h1{font-size:12.65vw}
-
-}
-
-
-.team{isolation:isolate;--pull:0;transform-origin:55% 90%;translate:0 calc(var(--pull)*6vw)}
 .mini{display:block;background-image:url(assets/agents.webp)}
-.pin{position:absolute;display:block;z-index:1}
-.pin.p0{left:43%;top:3%;width:28%;height:24%}
-.pin.p1{left:19%;top:20%;width:23%;height:23%}
-.pin.p2{left:5%;top:52%;width:30%;height:35%}
-.pin.p3{left:65%;top:25%;width:28%;height:36%}
-.pin:after{content:'+';rotate:0deg;position:absolute;top:20%;right:-5%;font-size:clamp(13px,1.4vw,25px);display:grid;place-items:center;border-radius:50%;width:1.72em;aspect-ratio:1;background:var(--p);box-shadow:0 0 0 4px #ffffff45;animation:pop 3s infinite}
-.pin .bubble{position:absolute;bottom:1%;left:50%;translate:-50% 30%;white-space:nowrap;font:700 13px/1.3 monospace;background:var(--k);color:var(--p);padding:.65em 1em;border-radius:3em;opacity:0;transition:.24s;pointer-events:none}
-.pin:is(:hover,:focus-visible){z-index:3}
-.pin:is(:hover,:focus-visible) .bubble{opacity:1;translate:-50% -4px}
-.pin:is(:hover,:focus-visible):after{background:var(--k);color:white}
-.invite{position:absolute;bottom:6.8%;right:6%;color:var(--p);background:var(--k);padding:.75em 1.1em;border-radius:2em;rotate:-5deg}
 .launch{position:fixed;top:0;left:0;pointer-events:none;z-index:10;filter:drop-shadow(0 20px 16px #23100040)}
-.intro{translate:0 calc(var(--pull,0)*8vw)}
 #work .art{transform:translateY(calc(var(--travel,0)*4%)) scale(1.085)}
 #work .poster{translate:0 calc(var(--travel,0)*1.5vw)}
 #agent .actions{flex-wrap:wrap}
@@ -217,9 +174,6 @@ h1{font-size:12.65vw}
 .still .stop:not(:last-child){padding-bottom:0}
 .still .stop article{position:static}
 @media(max-width:760px){
- .team{margin-top:3.8vw}
- .pin .bubble{font-size:10px}
- .invite{right:0;bottom:8%;font-size:10px}
  .tour{--top:83px;--foot:56px}
  .tourBar,.tourFoot{font-size:14px;gap:.4em}
  .tourBar{flex-wrap:wrap;padding-block:8px}
@@ -244,7 +198,6 @@ h1{font-size:12.65vw}
 @media(max-width:375px){
  .tourFoot span span{display:none}
  .tourFoot>.mono .seal{font-size:12px}
- nav{gap:2.5vw}header{font-size:13px}
  .controls{font-size:.75em}
 }
 @media(max-height:660px){
@@ -307,7 +260,6 @@ dialog,.tour{overflow-x:hidden;overflow-y:auto}
  .controls button{font-size:13px;padding:.46em .8em}
  .controls .hint{max-width:15em}
  .caption{font-size:12px}
- .pin .bubble{font-size:10px}
  .tour .slot{min-height:calc(min(65vw,32svh) + 62px)}
  .signOff .reunion{width:min(100%,42svh)}
  .signOff .seal{width:min(96%,42svh);left:50%;translate:-50% 0}
@@ -340,15 +292,6 @@ dialog,.tour{overflow-x:hidden;overflow-y:auto}
 .team[data-attention="2"] .aperture{animation-duration:2s}
 .team[data-attention="3"] .mint{animation-duration:.67s}
 .team[data-attention="3"] .fluxEyes{animation:smile 1.5s ease infinite}
-.pin.p0:after{right:-11%;top:18%}
-.pin.p1:after{left:-15%;top:17%}
-.pin.p2:after{left:-9%;top:5%}
-.pin.p3:after{right:0;top:4%}
-.pin .bubble{left:50%;bottom:0}
-.pin.p2 .bubble{bottom:19%}
-.pin.p3 .bubble{left:44%}
-.team[data-attention] .pin:not(:is(:focus,:hover)):after{opacity:.48}
-.still .team{translate:none}
 .still .faces :is(.pupils,.gaze){translate:none}
 @keyframes focusRing{to{transform:rotate(360deg)}}
 @keyframes codeFlash{0%,65%,100%{transform:scaleX(1)}45%{transform:scaleX(.89)}}
@@ -357,18 +300,9 @@ dialog,.tour{overflow-x:hidden;overflow-y:auto}
 @keyframes rangeIn{from{transform:scale(1.46)}to{transform:scale(1.03)}}
 @keyframes flashLens{0%,100%{opacity:.04}12%{opacity:.86}33%{opacity:.15}}
 @keyframes smile{0%,50%,100%{transform:scaleY(1)}25%{transform:scaleY(.41)}}
-@media(max-width:760px){
- .team{width:100%;margin:7vw auto -1vw}
- .pin.p3:after{right:-9%}
- .pin.p2 .bubble{left:69%}
- .pin.p3 .bubble{left:37%}
-}
-
 /* The homepage and tour finale share the same portrait and face target. */
 .identity{position:absolute;inset:0;display:block;z-index:1;pointer-events:none}
 .identity::before{content:"";position:absolute;left:35%;top:30%;width:33%;height:21%;border-radius:50%;rotate:-23deg;pointer-events:auto}
-.team .pin{z-index:2}
-.team .pin:is(:hover,:focus-visible){z-index:4}
 .networkMark,.networkLabel{position:absolute;left:48%;translate:-50% -50%;display:grid;place-items:center;opacity:0;transition:transform .27s,opacity .23s}
 .networkMark{top:60%;color:white;background:#0a66c2;width:clamp(29px,2.56vw,47px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #fff3d840,0 3px 9px #0005;transform:translateY(5px) scale(.78)}
 .networkMark svg{width:70%;height:70%}
@@ -383,21 +317,14 @@ dialog,.tour{overflow-x:hidden;overflow-y:auto}
  .identity:not(:active,:focus-visible) :is(.networkMark,.networkLabel){opacity:0}
 }
 :is(.team,.reunion):has(.identity:is(:hover,:focus-visible)) .blink{animation:smile 1.6s infinite;filter:drop-shadow(0 0 7px #ffc14f)}
-.contacts,.contacts :is(a,button){display:flex;align-items:center}
-.contacts{margin-top:1.7em;gap:1.3em;font-size:clamp(14px,1.14vw,19px);flex-wrap:wrap}
-.contacts :is(a,button){gap:.44em;font-weight:630;min-height:44px;margin-block:-.35em}
-.contacts :is(a,button):hover{text-decoration:underline;text-underline-offset:.25em}
-.contacts svg{width:1.21em;height:1.21em}
 .tour .mission .actions{flex-wrap:wrap;gap:1.05em}
 @media(max-width:760px){
- .contacts{margin-top:.98em;gap:1.1em}
  .networkLabel{font-size:11px;top:75%}
  .networkMark{width:26px}
  .tour .mission .actions{gap:.8em;font-size:.92em}
  .bio .pill{font-size:.94em}
 }
 @media(max-width:355px){
- .contacts{gap:.75em;font-size:13px}
  .tour .mission .actions{font-size:.87em}
  .networkLabel{font-size:10px;padding:.55em}
 }
@@ -425,3 +352,156 @@ dialog,.tour{overflow-x:hidden;overflow-y:auto}
  #contact[open]{animation:contactIn .24s cubic-bezier(.22,.88,.3,1.16)}
  @keyframes contactIn{from{opacity:0;transform:translateY(12px) scale(.95)}}
 }
+
+/* Portfolio masthead */
+:root{--h:clamp(68px,6.2vw,106px);--strip:clamp(58px,5.7vw,100px)}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.arrow{width:1em;height:1em;stroke:currentColor;stroke-width:2.25;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.smallOnly{display:none}
+.brand{gap:.28em;font-size:clamp(22px,2.19vw,48px);line-height:1;font-weight:900;letter-spacing:-.04em}
+.brand img{width:1.29em;height:auto}
+.signature{display:flex;gap:.18em;align-items:center;letter-spacing:-.026em;font-size:.62em;font-weight:840;line-height:.88;white-space:nowrap;border-left:1px solid;padding:.3em 0 .3em .72em;margin-left:.4em;opacity:0}
+.docked .signature,.flying header:has(.open) .signature{opacity:1}
+.flying header{border-bottom-color:transparent}
+.flying body:has(#primary.open) .flyingWord{visibility:hidden}
+#primary{position:absolute;right:calc(var(--g) + 13.4vw);left:38.3%;justify-content:flex-start;gap:3.15vw}
+#primary a,#motion,.outline,.tourLink,.belt a{display:inline-flex;align-items:center;gap:.38em}
+#primary .smallOnly{display:none}
+#primary a:hover,#primary a.active,footer a:hover{text-decoration:underline;text-underline-offset:.25em}
+#primary .arrow{width:.82em;height:.82em}
+#motion{width:2.32em;height:2.32em;flex:none;margin-left:auto}
+.outline{min-height:2.5em;padding:.5em 1.3em;color:var(--p);background:var(--k);border-color:var(--k);gap:.7em;line-height:1}
+header.crew .outline{background:var(--p);border-color:var(--p);color:var(--k)}
+header:has(#menu[aria-expanded=true]){z-index:9}
+#home{position:relative;overflow:clip;min-height:clamp(50.6vw,calc(100svh - var(--h) - var(--strip)),58vw);display:flex;align-items:center;padding:2.65vw var(--g)}
+.intro{position:relative;z-index:1;pointer-events:none;width:max-content}
+.intro a{pointer-events:auto}
+.eyebrow{display:flex;align-items:center;gap:.84em;font-size:clamp(12px,1.12vw,21px);letter-spacing:.085em}
+.eyebrow svg{width:1.65em;stroke:currentColor;stroke-linecap:round;stroke-width:4.4}
+h1{font-size:12vw;line-height:.875;letter-spacing:-.026em;margin:.07em 0 .16em -.045em}
+h1 span{display:block;width:fit-content}
+h1 b,.flyingWord{display:block;font:inherit;letter-spacing:inherit;white-space:nowrap;font-kerning:none}
+.flyingWord{position:fixed;inset:0 auto auto 0;z-index:6;font-weight:840;letter-spacing:-.026em;line-height:.875;transform-origin:0 0;pointer-events:none;user-select:none}
+.flying .eyebrow,.docked .eyebrow,.flying .twinkle,.docked .twinkle{visibility:hidden}
+.twinkle{width:4.85vw;position:absolute;left:41.45vw;top:3.55vw;animation:gleam 5s infinite}
+@keyframes gleam{0%,70%,100%{transform:rotate(0)}83%{transform:rotate(14deg) scale(1.08)}}
+.role{font-size:3.14vw;font-weight:710;line-height:1.08;letter-spacing:-.03em}
+.pitch{font-size:clamp(16px,1.74vw,46px);letter-spacing:-.004em;line-height:1.31;max-width:min(23.7em,42vw);margin:1.38vw 0 2.85vw}
+.intro .actions{font-size:clamp(16px,1.52vw,34px);gap:1.55em}
+.intro .pill{padding:.81em 1.26em;line-height:1.2}
+.intro .pill .arrow{width:1.14em;height:1.14em;transition:transform .2s}
+.intro .pill:hover .arrow{transform:translateY(3px)}
+.tourLink{gap:.68em;font-size:.96em;min-height:44px}
+.tourLink svg{width:1.5em;transition:transform .24s}
+.tourLink:hover svg{transform:scale(1.17)}
+@media(prefers-reduced-motion:no-preference){
+ .intro h1 b{animation:nameIn .68s cubic-bezier(.18,.78,.22,1) backwards}
+ .intro h1 span+span b{animation-delay:.09s}
+ .intro .role,.intro .pitch,.intro .actions{animation:enter .58s .18s backwards}
+ .intro .pitch{animation-delay:.24s}
+ .intro .actions{animation-delay:.3s}
+ @keyframes nameIn{from{opacity:0;transform:translateY(.32em)}}
+}
+
+/* The mask on the intact portrait reveals the crew without detaching their hands. */
+.team{position:absolute;isolation:isolate;width:48.35vw;right:1.08vw;bottom:-.42vw;line-height:0;translate:0 calc(var(--pull,0)*4.6vw)}
+.portrait{position:relative;aspect-ratio:1;pointer-events:none}
+.portrait img{width:100%;height:auto;display:block}
+.pin{position:absolute;display:block;--dot:clamp(30px,2.92vw,58px)}
+.pin.p0{left:43%;top:3%;width:28%;height:24%;--x:106%;--y:26%}
+.pin.p1{left:19%;top:20%;width:23%;height:23%;--x:-14%;--y:22%}
+.pin.p2{left:5%;top:52%;width:30%;height:35%;--x:-8%;--y:33%}
+.pin.p3{left:65%;top:25%;width:28%;height:36%;--x:93%;--y:0%}
+.bubble{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;align-items:center;justify-content:center;border-radius:5em;background:var(--p);box-shadow:0 0 0 .31vw #fff1dd55;color:var(--k);font-size:clamp(13px,1.3vw,28px);line-height:1;font-weight:700;white-space:nowrap;transition:background .2s,rotate .22s,box-shadow .2s}
+.bubble .number{font:bold calc(var(--dot)*.39) monospace;display:grid;place-items:center;background:var(--p);border-radius:50%;width:var(--dot);height:var(--dot);flex:none}
+.pinName{overflow:hidden;display:flex;align-items:center;justify-content:flex-start;gap:.6em;width:0}
+.pinName .arrow{width:.95em}
+.pin:focus-visible .bubble{outline:3px solid #004ae0;outline-offset:4px}
+@media(min-width:761px){
+ .team .pin.highlight{z-index:3}
+ .highlight .bubble{background:var(--k);color:var(--p);box-shadow:none;padding:.43em .88em .43em .48em;gap:.64em;rotate:-6deg}
+ .highlight .number{color:var(--k);font-size:clamp(12px,1vw,24px);width:2.32em;height:2.32em}
+ .highlight .pinName{width:auto}
+ .p0.highlight .bubble{translate:-18% -50%;rotate:5deg}
+ .p1.highlight .bubble{translate:-62% -50%}
+ .p2.highlight .bubble{translate:-49% -50%}
+ .p3.highlight .bubble{translate:-86% -50%;rotate:5deg}
+}
+.belt{height:var(--strip);border-block:1.4px solid;gap:7.3vw}
+.belt .mono{white-space:nowrap;gap:1em;font-size:clamp(11px,1.04vw,20px)}
+.belt .mono .arrow{width:1.3em;height:1.3em}
+#featured{display:flex;flex:1;justify-content:space-between;align-items:center;padding-right:4.5vw}
+#featured a{font-size:1.59vw;gap:.55em;white-space:nowrap;min-height:44px;letter-spacing:-.02em;font-weight:730}
+#featured .index{font:bold .67em monospace;letter-spacing:0}
+#featured .arrow{width:.75em}
+#featured .title{position:relative}
+#featured .title:after{content:"";position:absolute;left:0;bottom:-.16em;width:100%;height:.115em;background:var(--o);transform-origin:left;transform:scaleX(0);transition:transform .23s}
+#featured .highlight .title:after{transform:scaleX(1)}
+#featured .highlight .index{color:#b83200}
+#crew h2{line-height:.92}
+footer .mono{font-size:.74em}
+@media(min-width:761px) and (max-width:1100px){
+ header{font-size:1.56vw}
+ #primary{gap:2.25vw;right:19%;left:37%}
+ .signature{font-size:1.56vw}
+ .intro .actions{font-size:1.8vw}
+ .pitch{font-size:max(14px,1.77vw)}
+ .belt{gap:5vw}
+ #featured{padding-right:0}
+ #featured a{font-size:1.8vw}
+ .pin{--dot:3.4vw}
+ .bubble{font-size:1.35vw}
+ .highlight .number{font-size:1.12vw}
+ .p2.highlight .bubble{translate:-36% -50%}
+}
+@media(max-width:760px){
+ :root{--h:62px;--g:5.45vw;--strip:51px}
+ header{font-size:16px}
+ .brand{font-size:clamp(18px,5.4vw,25px)}
+ .brand img{width:1.46em}
+ .signature{position:absolute;left:calc(var(--g) + 1.72em);font-size:inherit;line-height:.9;padding:0;margin:0;border:0;flex-direction:column;align-items:start;gap:.05em}
+ .docked .wordmark,.flying .wordmark{visibility:hidden}
+ .outline{background:none;color:inherit;border-color:currentColor;min-height:2.4em;padding:.48em 1em;font-size:clamp(14px,4.1vw,17px)}
+ .outline .arrow{display:none}
+ header .actions{gap:3vw}
+ #menu{width:42px;height:44px;margin-right:-8px;display:grid;place-content:center;gap:6px}
+ #menu:before,#menu:after{content:"";width:24px;height:2.3px;border-radius:2px;background:currentColor;transition:transform .24s}
+ #menu[aria-expanded=true]:before{transform:translateY(4.15px) rotate(45deg)}
+ #menu[aria-expanded=true]:after{transform:translateY(-4.15px) rotate(-45deg)}
+ #primary{inset:100% 0 auto;display:none;max-height:calc(100dvh - var(--h));overflow:auto;overscroll-behavior:contain;background:inherit;padding:1.15rem var(--g);border-block:1.5px solid;box-shadow:0 22px 40px #16070024}
+ #primary.open{display:grid;grid-template-columns:1fr;gap:.15rem}
+ #primary a,#primary .smallOnly{display:flex;justify-content:space-between;font-size:1.48rem;min-height:46px}
+ #motion{margin:.65rem 0 0;border-radius:2em;padding:.68em 1em;width:max-content;height:auto}
+ #motion:after{content:attr(aria-label)}
+ #home{display:block;padding:6.15vw var(--g) 0}
+ .intro{width:auto}
+ .eyebrow{font-size:clamp(10px,2.88vw,15px)}
+ h1{font-size:21.78vw;line-height:.875;margin:.087em 0 .17em -.045em}
+ .twinkle{width:12.8vw;top:9.3vw;left:74.6vw}
+ .role{font-size:7.5vw}
+ .pitch{font-size:clamp(15px,3.78vw,23px);text-wrap:balance;max-width:100%;margin:4.3vw 0 5.25vw;line-height:1.35}
+ .intro .actions{gap:5vw;font-size:4.3vw;white-space:nowrap}
+ .intro .pill{padding-inline:1.1em;gap:.55em;min-height:46px}
+ .intro .tourLink{gap:.52em}
+ .team{position:relative;inset:auto;width:calc(100% + 1vw);margin:5.9vw -.5vw -.85vw;translate:none}
+ .pin{--dot:clamp(30px,8.2vw,42px)}
+ .pin.p3{--x:100%}
+ .pin.p2{--x:-7%;--y:10%}
+ .bubble{box-shadow:0 0 0 .96vw #fff1dd66}
+ .pin:is(:active,:focus-visible) .number{background:var(--k);color:var(--p)}
+ .belt{gap:.35em}
+ .belt .mono{font-size:clamp(10px,3.07vw,15px);gap:.68em}
+ #featured{flex:none;padding-right:0}
+ #featured a{font-size:clamp(14px,4.45vw,22px);gap:.56em}
+ #featured a:not(.highlight){display:none}
+ footer{height:auto;min-height:var(--h);font-size:clamp(12px,3.42vw,17px);flex-wrap:wrap;padding-block:1.3em}
+ footer .mono{order:1;flex:0 0 100%;text-align:center;margin-top:.6em}
+}
+.flying h1,.docked h1{opacity:0}
+.signature span{font-kerning:none}
+.entering .pin{animation:markerIn .35s cubic-bezier(.15,.8,.3,1.15) backwards}
+.entering .p1{animation-delay:.58s}
+.entering .p3{animation-delay:.72s}
+.entering .p2{animation-delay:.86s}
+.entering .p0{animation-delay:1s}
+@keyframes markerIn{from{opacity:0;translate:0 10px}}
