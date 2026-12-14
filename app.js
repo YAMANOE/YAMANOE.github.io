@@ -142,16 +142,16 @@ const team=$('.team'),portrait=$('.portrait'),portfolioLinks=[];
 portrait.insertAdjacentHTML('beforeend',crewLights('hero'));
 
 // Share the featured order with the gallery, the project reader and the tour.
-function spotlight(k,interacting=false){
- const [i]=picks[k];
- if(interacting)team.dataset.attention=i;
+function spotlight(k){
+ if(k!=null)team.dataset.attention=picks[k][0];
  else delete team.dataset.attention;
  portfolioLinks.forEach(([pin,link],index)=>{
   pin.classList.toggle('highlight',index===k);
   link.classList.toggle('highlight',index===k);
  });
 }
-const restingProject=picks.findIndex(([i])=>agents[i][0]==='LENS');
+const featuredStrip=$('#featured');
+featuredStrip.dataset.count=projects.length+' projects';
 picks.forEach(([i,label],k)=>{
  const [name,,,id]=agents[i],number=String(k+1).padStart(2,'0');
  const pin=document.createElement('a'),link=document.createElement('a');
@@ -163,16 +163,16 @@ picks.forEach(([i,label],k)=>{
  link.innerHTML='<span class="index">'+number+'</span><span class="title">'+label+'</span>'+arrow;
  for(const a of [link,pin]){
   a.href=dest(id);
-  a.onfocus=()=>spotlight(k,true);
-  a.onblur=()=>spotlight(restingProject);
-  a.onpointerenter=e=>{if(e.pointerType!=='touch')spotlight(k,true)};
-  a.onpointerleave=()=>{if(!a.matches(':focus-visible'))spotlight(restingProject)};
+  a.onfocus=()=>{if(a.matches(':focus-visible'))spotlight(k)};
+  a.onblur=()=>spotlight();
+  a.onpointerenter=e=>{if(e.pointerType!=='touch')spotlight(k)};
+  a.onpointerleave=()=>{if(!a.matches(':focus-visible'))spotlight()};
+  a.onpointercancel=()=>spotlight();
  }
  team.append(pin);
- $('#featured').append(link);
+ featuredStrip.append(link);
  portfolioLinks.push([pin,link]);
 });
-spotlight(restingProject);
 agents.forEach(([name],i)=>{
  const b=document.createElement('button');
  b.innerHTML=mini(i)+name;
@@ -488,7 +488,7 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  const el=a.matches('.pin')?a:a.querySelector('.mini'),r=el?.getBoundingClientRect();
  arrival=!!el&&a.classList.contains('pin');
- spotlight(restingProject);
+ spotlight();
  history.pushState({fromPortfolio:true},'',a.hash);route();
  if(r&&!still())launch(r,Number(el.dataset.sprite??el.className.slice(-1)));
 });
@@ -601,17 +601,29 @@ addEventListener('scroll',scrollState,{passive:true});addEventListener('resize',
 const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Amman'});
 function tick(){$('time').textContent=clock.format(new Date())}
 tick();setInterval(tick,30000);
-const follower=$('.follower');
+const follower=$('.follower'),intro=$('.intro');
+const hideFollower=()=>follower.classList.remove('show');
+const readingArea='button,a,input,dialog,header,footer,h1,h2,h3,p,li,article,.mono,.actions,.belt,.tags';
 document.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||root.classList.contains('still'))return;
+ if(e.pointerType!=='mouse'||still()){hideFollower();return}
  const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
- if(contact.open){follower.classList.remove('show');return}
- if(dialog.open){follower.classList.remove('show');if(chapter===4)followEyes(reunion,x,y);return}
+ if(contact.open){hideFollower();return}
+ if(dialog.open){hideFollower();if(chapter===4)followEyes(reunion,x,y);return}
  const rect=team.getBoundingClientRect();
  const followX=Math.max(-1,Math.min(1,3*(e.clientX-rect.left)/rect.width-1.59));
  const followY=Math.max(-1,Math.min(1,3*(e.clientY-rect.top)/rect.height-1.2));
  followEyes(team,followX,followY);
+ // The intro passes pointer events through to the portrait. Protect its
+ // whole text area, including the space occupied by the offset cursor.
+ const box=intro.getBoundingClientRect();
+ const overIntro=e.clientX<=box.right+4&&e.clientX+48>=box.left&&e.clientY<=box.bottom+4&&e.clientY+40>=box.top;
+ if(overIntro||e.target.closest(readingArea)||document.elementFromPoint(e.clientX+31,e.clientY+26)?.closest(readingArea)){
+  hideFollower();return;
+ }
  follower.style.translate=(e.clientX+16)+'px '+(e.clientY+14)+'px';
- follower.classList.toggle('show',!e.target.closest('button,a,input,dialog'));
+ follower.classList.add('show');
 });
-document.documentElement.onpointerleave=()=>follower.classList.remove('show');
+document.documentElement.onpointerleave=hideFollower;
+addEventListener('scroll',hideFollower,{passive:true});
+addEventListener('blur',hideFollower);
+addEventListener('motion',hideFollower);

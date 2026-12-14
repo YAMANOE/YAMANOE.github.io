@@ -23,9 +23,9 @@ header.crew img{filter:invert(1)}
 .pill:hover,.outline:hover,#motion:hover{transform:translateY(-3px);box-shadow:0 4px 0 #0004}
 h1,h2,h3{font-weight:840;line-height:.97;letter-spacing:-.025em}
 .follower b:before,.follower b:after{content:"";width:19%;height:100%;background:#fffce3;box-shadow:0 0 12px #ffb34b,0 0 24px #fc912f77;border-radius:3em}
-.follower{position:fixed;inset:0 auto auto 0;pointer-events:none;z-index:10;opacity:0;background:#171614;border:2px solid var(--p);border-radius:60% 60% 40% 40%;width:31px;height:24px;transition:translate .16s ease-out,opacity .15s;rotate:-9deg}
+.follower{position:fixed;inset:0 auto auto 0;pointer-events:none;z-index:10;opacity:0;background:#171614;border:2px solid var(--p);border-radius:60% 60% 40% 40%;width:31px;height:24px;transition:translate .13s ease-out;rotate:-9deg}
 .follower b{display:flex;justify-content:space-between;margin:6px auto;width:12px;height:8px}
-.follower.show{opacity:1}
+.follower.show{opacity:1;transition:translate .13s ease-out,opacity .14s}
 #work,#crew,#about{padding:6vw var(--g)}
 h2{font-size:clamp(50px,7vw,150px);margin:.2em 0}
 h2 span{color:var(--o)}
@@ -407,25 +407,45 @@ h1 b,.flyingWord{display:block;font:inherit;letter-spacing:inherit;white-space:n
 .team{position:absolute;isolation:isolate;width:48.35vw;right:1.08vw;bottom:-.42vw;line-height:0;translate:0 calc(var(--pull,0)*4.6vw)}
 .portrait{position:relative;aspect-ratio:1;pointer-events:none}
 .portrait img{width:100%;height:auto;display:block}
-.pin{position:absolute;display:block;--dot:clamp(30px,2.92vw,58px)}
+.pin{position:absolute;display:block;--dot:clamp(26px,2.35vw,42px)}
 .pin.p0{left:43%;top:3%;width:28%;height:24%;--x:106%;--y:26%}
 .pin.p1{left:19%;top:20%;width:23%;height:23%;--x:-14%;--y:22%}
 .pin.p2{left:5%;top:52%;width:30%;height:35%;--x:-8%;--y:33%}
 .pin.p3{left:65%;top:25%;width:28%;height:36%;--x:93%;--y:0%}
-.bubble{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;align-items:center;justify-content:center;border-radius:5em;background:var(--p);box-shadow:0 0 0 .31vw #fff1dd55;color:var(--k);font-size:clamp(13px,1.3vw,28px);line-height:1;font-weight:700;white-space:nowrap;transition:background .2s,rotate .22s,box-shadow .2s}
-.bubble .number{font:bold calc(var(--dot)*.39) monospace;display:grid;place-items:center;background:var(--p);border-radius:50%;width:var(--dot);height:var(--dot);flex:none}
-.pinName{overflow:hidden;display:flex;align-items:center;justify-content:flex-start;gap:.6em;width:0}
+/* A fixed hit area keeps each small marker easy to reach during expansion. */
+.pin:before{content:"";position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:max(44px,calc(1.65 * var(--dot)));aspect-ratio:1}
+.bubble{
+ position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;
+ display:flex;align-items:center;padding:.28em;border-radius:5em;
+ font-size:clamp(12px,1.04vw,19px);line-height:1;font-weight:700;white-space:nowrap;
+ color:var(--p);--spring:cubic-bezier(.25,1.32,.48,1);
+ transition:background .16s,rotate .28s var(--spring)
+}
+.bubble .number{
+ display:grid;place-items:center;flex:none;width:var(--dot);height:var(--dot);
+ font:bold max(11px,calc(var(--dot)*.4)) monospace;
+ color:var(--k);background:var(--p);border-radius:50%;box-shadow:0 0 0 max(3px,.25vw) #fff1dd55;
+ transition:scale .24s var(--spring),box-shadow .18s
+}
+.pinName{
+ display:flex;align-items:center;gap:.52em;overflow:hidden;max-width:0;opacity:0;
+ transition:max-width .19s ease-out,padding .19s ease-out,opacity .1s
+}
 .pinName .arrow{width:.95em}
 .pin:focus-visible .bubble{outline:3px solid #004ae0;outline-offset:4px}
 @media(min-width:761px){
+ /* Anchor the expansion toward open space, including near the right edge. */
+ .p0 .bubble{translate:calc(-18% - var(--dot)*.32 - .18em) -50%}
+ .p1 .bubble{translate:calc(-70% + var(--dot)*.2 + .112em) -50%}
+ .p3 .bubble{translate:calc(-91% + var(--dot)*.41 + .23em) -50%}
  .team .pin.highlight{z-index:3}
- .highlight .bubble{background:var(--k);color:var(--p);box-shadow:none;padding:.43em .88em .43em .48em;gap:.64em;rotate:-6deg}
- .highlight .number{color:var(--k);font-size:clamp(12px,1vw,24px);width:2.32em;height:2.32em}
- .highlight .pinName{width:auto}
- .p0.highlight .bubble{translate:-18% -50%;rotate:5deg}
- .p1.highlight .bubble{translate:-62% -50%}
- .p2.highlight .bubble{translate:-49% -50%}
- .p3.highlight .bubble{translate:-86% -50%;rotate:5deg}
+ .highlight .bubble{background:var(--k);rotate:-4deg}
+ .highlight .number{scale:.84;box-shadow:none}
+ .highlight .pinName{
+  max-width:9em;padding-inline:.38em .52em;opacity:1;
+  transition:max-width .29s var(--spring),padding .29s var(--spring),opacity .13s .045s
+ }
+ :is(.p0,.p3).highlight .bubble{rotate:4deg}
 }
 .belt{height:var(--strip);border-block:1.4px solid;gap:7.3vw}
 .belt .mono{white-space:nowrap;gap:1em;font-size:clamp(11px,1.04vw,20px)}
@@ -449,10 +469,10 @@ footer .mono{font-size:.74em}
  .belt{gap:5vw}
  #featured{padding-right:0}
  #featured a{font-size:1.8vw}
- .pin{--dot:3.4vw}
- .bubble{font-size:1.35vw}
- .highlight .number{font-size:1.12vw}
- .p2.highlight .bubble{translate:-36% -50%}
+ .pin.p1{--x:-9%}
+}
+@media(min-width:761px) and (max-width:1040px){
+ .pitch{max-width:37vw;text-wrap:balance}
 }
 @media(max-width:760px){
  :root{--h:62px;--g:5.45vw;--strip:51px}
@@ -484,16 +504,16 @@ footer .mono{font-size:.74em}
  .intro .pill{padding-inline:1.1em;gap:.55em;min-height:46px}
  .intro .tourLink{gap:.52em}
  .team{position:relative;inset:auto;width:calc(100% + 1vw);margin:5.9vw -.5vw -.85vw;translate:none}
- .pin{--dot:clamp(30px,8.2vw,42px)}
+ .pin{--dot:clamp(26px,7vw,35px)}
  .pin.p3{--x:100%}
  .pin.p2{--x:-7%;--y:10%}
- .bubble{box-shadow:0 0 0 .96vw #fff1dd66}
- .pin:is(:active,:focus-visible) .number{background:var(--k);color:var(--p)}
+ .pin:is(:active,.highlight) .number{background:var(--k);color:var(--p)}
  .belt{gap:.35em}
  .belt .mono{font-size:clamp(10px,3.07vw,15px);gap:.68em}
  #featured{flex:none;padding-right:0}
  #featured a{font-size:clamp(14px,4.45vw,22px);gap:.56em}
  #featured a:not(.highlight){display:none}
+ #featured:not(:has(.highlight)):after{content:attr(data-count);font-size:clamp(14px,4vw,19px);font-weight:680}
  footer{height:auto;min-height:var(--h);font-size:clamp(12px,3.42vw,17px);flex-wrap:wrap;padding-block:1.3em}
  footer .mono{order:1;flex:0 0 100%;text-align:center;margin-top:.6em}
 }
